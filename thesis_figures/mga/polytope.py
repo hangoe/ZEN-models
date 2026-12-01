@@ -14,10 +14,11 @@ T4 repeats T3 with a cost slack of 0.2 % instead of 1 %.
 from dataclasses import dataclass, field
 
 import numpy as np
+import pandas as pd
 from scipy.optimize import linprog
 from zen_garden_plugins.mga.polytope_io import load_polytope
 
-from ..paths import MGA_RESULTS_DIR
+from ..paths import DATASETS_DIR, MGA_RESULTS_DIR
 
 MODEL = "zen_europe_no_flex_no_diffusion_export0"
 RUN_FOLDERS = {
@@ -51,6 +52,15 @@ LIMIT_BAND = 0.01
 AXIS_LIMITS = {"A": (1 - LIMIT_BAND, 1.0), "B": (0.0, LIMIT_BAND)}
 # Cost limits: fraction of the cost slack that is kept.
 COST_LIMITS = {"20": 0.2, "10": 0.1, "5": 0.05, "1": 0.01}
+
+
+def biomass_import_limit_twh(year: int) -> float:
+    """Model limit on imported biomass in `year` (TWh/yr, all nodes): the hourly import
+    availability per node (GW, constant over the year) x its yearly variation x 8760 h."""
+    folder = DATASETS_DIR / MODEL / "set_carriers" / "biomass"
+    hourly = pd.read_csv(folder / "availability_import.csv", index_col="node")["availability_import"]
+    variation = pd.read_csv(folder / "availability_import_yearly_variation.csv", index_col="node")[str(year)]
+    return float((hourly * variation).sum() * 8760 * 1e-3)
 
 
 def to_display(metric: str, value: float) -> float:

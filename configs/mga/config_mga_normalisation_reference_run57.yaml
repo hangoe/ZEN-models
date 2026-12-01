@@ -1,0 +1,17 @@
+# Normalisation reference for MGA task_id 72 (T8): scale/offset of run 57 (T3,
+# eps 0.01, tol 0.01, 1 ts, FREEZE2022), so tol 0.01 at eps 0.002 means the same
+# physical gap as in run 57. Loaded into plugins.mga.normalisation_reference by
+# run_model.py (column normalisation_reference); needs the ZEN-garden-plugins
+# version with normalisation_reference (requires normalisation: minmax).
+# bounds = run 57's bounds_phys (its eps-1% VMM min/max) from
+#   data/results/mga/zen_europe_no_flex_no_diffusion_export0_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_batch_bbofast_minmax_batch16_tol001_eps001_FREEZE2022_ci095_ns4000/
+#   zen_europe_no_flex_no_diffusion_export0_batch_summary/polytope.npz
+# cost_epsilon = run 57's epsilon (0.01): cost axis scale = cost_epsilon * C*.
+bounds:
+  imported_biomass_2034: [30027.147214371416, 750317.9127222216]  # gigawatt * hour
+  imported_biomass_2050: [30027.147211773095, 777923.6683333332]  # gigawatt * hour
+  all_industry_heat_electrification_2034: [1.459837220695889e-15, 0.9999999994827237]  # dimensionless
+  all_industry_heat_electrification_2050: [3.935712354657486e-14, 0.9999999998363086]  # dimensionless
+  all_co2_storage_2034: [6.804769385349165e-17, 0.6300443260337214]  # dimensionless
+  all_co2_storage_2050: [3.63201592271252e-15, 0.9999999999979006]  # dimensionless
+cost_epsilon: 0.01

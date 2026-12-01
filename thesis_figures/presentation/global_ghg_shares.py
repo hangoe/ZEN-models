@@ -8,7 +8,7 @@ connected to it by dashed lines. Energy is blue, industry green, everything else
 
 import matplotlib.pyplot as plt
 
-from .style import ETH_BLUE, ETH_GREEN, ETH_GREY, eth_tint, save_figure, text_color_for_bg
+from ..style import ETH_BLUE, ETH_GREEN, ETH_GREY, eth_tint, save_figure, text_color_for_bg
 
 # (label, share %, colour), bottom to top
 TOTAL = [

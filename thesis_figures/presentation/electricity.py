@@ -20,6 +20,7 @@ import pandas as pd
 
 from ..names import CARRIER_COLORS, DISPLAY_NAMES, SECTOR_COLORS, display_name
 from ..results import INDUSTRY_DSM_TECHS, INDUSTRY_TES_TECHS, Run, get_available_years, strip_sector_suffix
+from ..single.dsm_discharge import DSM_LHV_MWH_PER_T, PRODUCT_ORDER
 from ..style import (
     ETH_BRONZE,
     ETH_GREY,
@@ -31,7 +32,6 @@ from ..style import (
     report_legend,
     save_figure,
 )
-from .dsm_discharge import DSM_LHV_MWH_PER_T, PRODUCT_ORDER
 
 VRE_TECHS = {"wind_onshore": CARRIER_COLORS["wind_onshore"],
              "wind_offshore": CARRIER_COLORS["wind_offshore"],
@@ -112,8 +112,8 @@ def _stack(ax, df: pd.DataFrame, colors: dict, labels: dict | None = None) -> No
 
 def _legend(ax, n_stack: int):
     """Legend outside right: the stacked areas top-down (as drawn), then the lines."""
-    h, l = ax.get_legend_handles_labels()
-    return report_legend(ax, h[:n_stack][::-1] + h[n_stack:], l[:n_stack][::-1] + l[n_stack:],
+    h, lab = ax.get_legend_handles_labels()
+    return report_legend(ax, h[:n_stack][::-1] + h[n_stack:], lab[:n_stack][::-1] + lab[n_stack:],
                          fontsize=LEGEND_SIZE)
 
 

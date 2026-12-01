@@ -1,27 +1,30 @@
-"""All generated figures: output name (thesis figure number + content) -> how to build it.
+"""All generated figures: output name -> how to build it.
 
-Main-text figures are numbered continuously (fig02 = Figure 2), appendix figures A1, A2,
+THESIS_FIGURES are the figures of the thesis, named by thesis figure number + content:
+main-text figures are numbered continuously (fig02 = Figure 2), appendix figures A1, A2,
 ... (figA01 = Figure A1). Figure 1 (sector diagram) is drawn by hand (figures/drawio/).
 If the thesis is reordered, only the names here change.
+
+PRESENTATION_FIGURES (prefix presi_) exist only for the final presentation and are built in
+presentation mode only. Their code is in thesis_figures/presentation/, except the one-row
+flexibility matrix, which is a layout option of thesis Fig. 6.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from . import global_ghg_shares
 from .mga import limit_radar, pairwise, run_tests
+from .presentation import cost_increase, electricity, global_ghg_shares, node_map
+from .presentation import heat_supply as heat_supply_presentation
 from .single import (
     capacity_storage,
     cost_breakdown,
     dsm_discharge,
-    electricity_profile,
     emissions,
     energy_input,
     flexibility_matrix,
     flexibility_scenarios,
     heat_supply,
-    industry_emissions,
-    node_map,
 )
 from .single.scenarios import (
     FULL,
@@ -40,9 +43,8 @@ from .single.scenarios import (
 
 @dataclass(frozen=True)
 class Figure:
-    thesis: str                      # figure number in the thesis ("" = presentation only)
+    thesis: str                      # figure number in the thesis
     build: Callable[[str], None]     # build(name) draws and saves the figure
-    presentation_only: bool = False
 
 
 def _single(fn, labels: list[str], **kw) -> Callable[[str], None]:
@@ -52,7 +54,7 @@ def _single(fn, labels: list[str], **kw) -> Callable[[str], None]:
 
 TEMPERATURE_MATRIX_RUNS = [NO_FLEX, NO_FLEX_SINGLE_TEMP, FULL, SINGLE_TEMP]
 
-FIGURES: dict[str, Figure] = {
+THESIS_FIGURES: dict[str, Figure] = {
     "fig02_industry_energy_input_by_carrier": Figure(
         "2", _single(energy_input.industry_energy_input, [NO_FLEX])),
     "fig03_cost_breakdown_sector_industry_heating": Figure(
@@ -88,23 +90,24 @@ FIGURES: dict[str, Figure] = {
         "A10", limit_radar.cost_slack_radar),
     "figA11_mga_pairwise_hulls_cost_slack_vs_test_run": Figure(
         "A11", pairwise.pairwise_hulls),
-    "presi_flexibility_matrix_one_row": Figure(
-        "", _single(flexibility_matrix.temperature_matrix, TEMPERATURE_MATRIX_RUNS, one_row=True),
-        presentation_only=True),
-    "presi_heat_supply_aggregated": Figure(
-        "", _single(heat_supply.heat_supply_aggregated, [NO_FLEX, FULL]), presentation_only=True),
-    "presi_zen_europe_node_map": Figure("", node_map.node_map, presentation_only=True),
-    "presi_vre_generation_and_industry_electricity_2050_flex_week": Figure(
-        "", _single(electricity_profile.vre_and_industry_electricity_flex, [NO_FLEX, FULL], week=True),
-        presentation_only=True),
-    "presi_vre_generation_seasonal_and_week_2050": Figure(
-        "", _single(electricity_profile.vre_seasonal_and_week, [NO_FLEX]), presentation_only=True),
-    "presi_global_ghg_shares_by_sector": Figure("", global_ghg_shares.global_ghg_shares, presentation_only=True),
-    "presi_industry_share_of_total_emissions": Figure(
-        "", _single(industry_emissions.industry_share_of_total, [NO_FLEX]), presentation_only=True),
-    "presi_industry_direct_and_grid_emissions": Figure(
-        "", _single(industry_emissions.industry_emissions, [NO_FLEX]), presentation_only=True),
-    "presi_vre_generation_and_industry_electricity_2050_flex": Figure(
-        "", _single(electricity_profile.vre_and_industry_electricity_flex, [NO_FLEX, FULL]),
-        presentation_only=True),
 }
+
+# In slide order. build(name) draws and saves the figure.
+PRESENTATION_FIGURES: dict[str, Callable[[str], None]] = {
+    "presi_global_ghg_shares_by_sector": global_ghg_shares.global_ghg_shares,
+    "presi_zen_europe_node_map": node_map.node_map,
+    "presi_cost_increase_legacy_to_zen_europe": _single(cost_increase.cost_increase, [LEGACY, NO_FLEX]),
+    "presi_heat_supply_aggregated": _single(heat_supply_presentation.heat_supply_aggregated, [NO_FLEX, FULL]),
+    "presi_flexibility_matrix_one_row": _single(
+        flexibility_matrix.temperature_matrix, TEMPERATURE_MATRIX_RUNS, one_row=True),
+    "presi_vre_generation_seasonal_and_week_2050": _single(electricity.vre_seasonal_and_week, [NO_FLEX]),
+    "presi_vre_generation_and_industry_electricity_2050_flex": _single(
+        electricity.vre_and_industry_electricity_flex, [NO_FLEX, FULL]),
+    "presi_vre_generation_and_industry_electricity_2050_flex_week": _single(
+        electricity.vre_and_industry_electricity_flex, [NO_FLEX, FULL], week=True),
+}
+
+
+def builder(name: str) -> Callable[[str], None]:
+    """Build function of the figure `name` (thesis or presentation)."""
+    return THESIS_FIGURES[name].build if name in THESIS_FIGURES else PRESENTATION_FIGURES[name]

@@ -265,11 +265,36 @@ numeric_focus 2, solver_threads 8) with epsilon 0.01 -> 0.002 and
 max_iterations 300 -> 50, i.e. the 5-ts cost-slack counterpart of 67 vs 57.
 Status pending in runs/mga_runs.csv (no job ID yet). Same resource profile as 54/64:
   sbatch --array=65 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh
-Run 64 (still running, job 22390122_64) was dropped from parameters_mga.csv in
-the 2026-11-26 cleanup and restored 2026-11-27; it is T6 in runs/mga_runs.csv.
+Submitted 2026-11-27 as job 22736967_65.
+Run 64 (job 22390122_64) was dropped from parameters_mga.csv in the 2026-11-26
+cleanup and restored 2026-11-27; it is T6 in runs/mga_runs.csv. Job 22390122_64
+ended NODE_FAIL after 1 d 21 h 44 min (Euler node failure, no Python traceback;
+.err just stops mid-run after the usual linopy warnings and "The optimization
+is suboptimal" lines).
 TODO: once run 65 is done, fill in job_id/status in runs/mga_runs.csv and add
 T5 to the figures (EFFECTS in thesis_figures/mga/run_tests.py, e.g. a
 T1-vs-T5 cost-slack pair, and the polytope/radar figures as needed).
+
+task_id 71/72 (runs T7/T8, added 2026-12-01): 1 ts/yr, epsilon 0.002, all other
+columns as 67 (solver_threads 2, max_iterations 6000, no numeric_focus).
+  71 = 67 with tolerance_explore 0.01 -> 0.1, i.e. 56 at epsilon 0.002 (the 1-ts
+       counterpart of 65).
+  72 = 67 (tolerance_explore 0.01) normalised with run 57's scale: new column
+       normalisation_reference = config_mga_normalisation_reference_run57.yaml
+       (run 57's bounds_phys + cost_epsilon 0.01) -> plugins.mga.
+       normalisation_reference. VMM still runs at epsilon 0.002 (outer box, seed
+       points, bounds_phys); only scale/offset come from run 57, cost axis
+       scale 0.01*C*. So tolerance 0.01 means the same physical gap as in 57.
+       NEEDS the ZEN-garden-plugins version with normalisation_reference
+       (feature/mga) -- git pull it on Euler before submitting.
+       Check with run 67's bounds: in run-57 scale its eps-0.2% ranges are
+       still [0, 1] on 5 of 6 design axes, co2_storage_2034 0.57, cost 0.2 --
+       so 72 vs 67 differs mainly in the cost-axis (and CO2-storage-2034) scale.
+Runtime: 67 converged after 948 iterations in 1 d 15 h (~147 s/iteration), so
+max_iterations 6000 (~10 d at that rate) stays under the 14-day #SBATCH default
+(not the 5 days 67 was submitted with); 71 and
+72 should need fewer iterations. Same resource profile as 56/57:
+  sbatch --array=71-72 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh
 
 Run table: euler/mga_runs.csv maps each Euler job ID to a short run_id
 (V = old v9 calibration, Z = ZEN-Europe v1 calibration, T = thesis) with its

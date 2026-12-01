@@ -51,7 +51,7 @@ META_COLUMNS = {
     "my_dataset", "my_comment", "config", "normalisation", "batch_size",
     "n_workers", "axes_config", "tolerance_explore", "seed_rng",
     "solver_threads", "epsilon", "numeric_focus", "max_iterations",
-    "tolerance_prob", "n_samples",
+    "tolerance_prob", "n_samples", "normalisation_reference",
     "solver_options",
 }
 
@@ -93,6 +93,24 @@ def apply_normalisation_override(run_config: dict, config_name: str, normalisati
             f"{config_name} has no plugins.mga block to apply it to."
         )
     mga_cfg["normalisation"] = normalisation
+
+
+def apply_normalisation_reference_override(run_config: dict, config_name: str,
+                                           reference_path: Path) -> None:
+    """Set plugins.mga.normalisation_reference from the row's YAML file, in-place.
+
+    The file (configs/mga/config_mga_normalisation_reference_*.yaml) holds
+    {bounds: {axis: [lower, upper]}, cost_epsilon}: minmax scale/offset fixed to a
+    reference run's bounds instead of this run's own VMM bounds.
+    """
+    mga_cfg = run_config.get("plugins", {}).get("mga")
+    if mga_cfg is None:
+        raise SystemExit(
+            f"[run_model] row sets normalisation_reference={reference_path.name!r} but "
+            f"{config_name} has no plugins.mga block to apply it to."
+        )
+    with open(reference_path) as f:
+        mga_cfg["normalisation_reference"] = yaml.safe_load(f)
 
 
 def apply_epsilon_override(run_config: dict, config_name: str, epsilon) -> None:
@@ -299,6 +317,9 @@ def main() -> None:
     axes_config = cell("axes_config")
     axes_config_path = MGA_CONFIG_DIR / str(axes_config).strip() if axes_config is not None else None
     normalisation = str(cell("normalisation")).strip() if cell("normalisation") is not None else None
+    normalisation_reference = cell("normalisation_reference")
+    normalisation_reference_path = (MGA_CONFIG_DIR / str(normalisation_reference).strip()
+                                    if normalisation_reference is not None else None)
     batch_size = native_cell("batch_size")
     n_workers = native_cell("n_workers")
     tolerance_explore = native_cell("tolerance_explore")
@@ -321,7 +342,8 @@ def main() -> None:
 
     logger.info(f"task_id={args.task_id}  dataset={my_dataset}  comment={my_comment}")
     logger.info(f"config={config_name}  axes_config={axes_config_path.name if axes_config_path else None}  "
-                f"normalisation={normalisation}")
+                f"normalisation={normalisation}  normalisation_reference="
+                f"{normalisation_reference_path.name if normalisation_reference_path else None}")
     logger.info(f"batch_size={batch_size}  n_workers={n_workers}  tolerance_explore={tolerance_explore}  "
           f"seed_rng={seed_rng}  solver_threads={solver_threads}  epsilon={epsilon}  "
           f"numeric_focus={numeric_focus}  max_iterations={max_iterations}  "
@@ -335,6 +357,8 @@ def main() -> None:
     apply_axes_override(run_config, axes_config_path)
     if normalisation is not None:
         apply_normalisation_override(run_config, config_name, normalisation)
+    if normalisation_reference_path is not None:
+        apply_normalisation_reference_override(run_config, config_name, normalisation_reference_path)
     apply_batch_overrides(run_config, config_name, batch_size, n_workers, tolerance_explore, seed_rng, max_iterations,
                           tolerance_prob, n_samples)
     apply_solver_threads_override(run_config, config_name, solver_threads)

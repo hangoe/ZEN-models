@@ -51,6 +51,7 @@ Versions used for the thesis: ZEN-garden 3.1.1 (`hangoe/ZEN-garden`, branch `fea
 ```bash
 python make_figures.py                   # all figures, report and presentation version
 python make_figures.py fig06 figA07      # selected figures (name prefixes)
+python make_figures.py --presentation    # presentation-only figures (presi_*)
 python make_figures.py --list            # figure names and thesis numbers
 ```
 
@@ -78,6 +79,23 @@ deterministic, so a regenerated figure is byte-identical if nothing changed.
 | Fig. A9 | `figA09_mga_limit_radar_test_runs` | As Fig. 7, test runs | MGA T2, T3 |
 | Fig. A10 | `figA10_mga_limit_radar_cost_slack` | As Fig. 7, cost slack 0.2 % vs 1 % | MGA T4, T3 |
 | Fig. A11 | `figA11_mga_pairwise_hulls_cost_slack_vs_test_run` | 2D hulls on every axis pair, cost slack 0.2 % vs 1 % | MGA T4, T3 |
+
+### Presentation figures
+
+`figures/presentation/` holds every thesis figure in Arial and the figures made only for the final
+presentation (prefix `presi_`, code in `thesis_figures/presentation/`). Simplified versions of
+thesis figures use the data code of the thesis figure.
+
+| File | Content | Runs |
+|---|---|---|
+| `presi_global_ghg_shares_by_sector` | Share of global GHG emissions by sector (static literature data) | – |
+| `presi_zen_europe_node_map` | Map of the ZEN-Europe nodes | – |
+| `presi_cost_increase_legacy_to_zen_europe` | Total system cost increase and its split (simplified Fig. 3) | Legacy, No-Flex |
+| `presi_heat_supply_aggregated` | Industrial heat supply in four technology groups (simplified Fig. 5 / A2) | No-Flex, ZEN-Europe |
+| `presi_flexibility_matrix_one_row` | Fig. 6 with the four panels in one row | as Fig. 6 |
+| `presi_vre_generation_seasonal_and_week_2050` | Wind and solar generation 2050, weekly averages and a typical week | No-Flex |
+| `presi_vre_generation_and_industry_electricity_2050_flex` | Generation, industrial electricity demand, TES and DSM use 2050, weekly averages | No-Flex, ZEN-Europe |
+| `presi_vre_generation_and_industry_electricity_2050_flex_week` | As above, hourly for a typical summer week | No-Flex, ZEN-Europe |
 
 `python make_figures.py --tables` also writes the data of the MGA run table in the appendix
 (`figures/tables/`).

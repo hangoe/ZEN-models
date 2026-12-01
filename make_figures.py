@@ -1,12 +1,15 @@
-"""Generate the thesis figures into figures/report/ (and figures/presentation/).
+"""Generate the thesis figures into figures/report/ and figures/presentation/.
 
-Every figure runs in its own process, so only its own runs are loaded (peak memory about
-0.7 GB). The thesis figure numbers are in thesis_figures/registry.py.
+report mode builds the thesis figures (Computer Modern); presentation mode builds the
+thesis figures in Arial plus the presentation-only figures (presi_*). Every figure runs in
+its own process, so only its own runs are loaded (peak memory about 0.7 GB). The thesis
+figure numbers are in thesis_figures/registry.py.
 
 Usage:
     python make_figures.py                         all figures, report and presentation
     python make_figures.py fig05 figA07            figures whose name starts with these
     python make_figures.py --mode report           one mode only
+    python make_figures.py --presentation          presentation-only figures (presi_*)
     python make_figures.py --tables                also write figures/tables/*.csv
     python make_figures.py --list                  list the figures
 
@@ -23,16 +26,18 @@ MODES = ("report", "presentation")
 
 def build_one(name: str) -> None:
     """Build one figure in this process (mode from FIGURE_MODE)."""
-    from thesis_figures.registry import FIGURES
+    from thesis_figures.registry import builder
     from thesis_figures.style import apply_style
     apply_style()
-    FIGURES[name].build(name)
+    builder(name)(name)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("figures", nargs="*", help="figure names or prefixes (default: all)")
     parser.add_argument("--mode", choices=(*MODES, "both"), default="both")
+    parser.add_argument("--presentation", action="store_true",
+                        help="only the presentation-only figures (presi_*), in presentation mode")
     parser.add_argument("--tables", action="store_true", help="also write the MGA run-test tables")
     parser.add_argument("--list", action="store_true", help="list the figures and exit")
     parser.add_argument("--build-one", help=argparse.SUPPRESS)
@@ -42,20 +47,23 @@ def main() -> None:
         build_one(args.build_one)
         return
 
-    from thesis_figures.registry import FIGURES
+    from thesis_figures.registry import PRESENTATION_FIGURES, THESIS_FIGURES
     if args.list:
-        for name, fig in FIGURES.items():
-            print(f"{'Fig. ' + fig.thesis if fig.thesis else 'presentation':14s} {name}")
+        for name, fig in THESIS_FIGURES.items():
+            print(f"{'Fig. ' + fig.thesis:14s} {name}")
+        for name in PRESENTATION_FIGURES:
+            print(f"{'presentation':14s} {name}")
         return
 
-    names = [n for n in FIGURES if not args.figures or any(n.startswith(p) for p in args.figures)]
+    candidates = list(PRESENTATION_FIGURES) if args.presentation else [*THESIS_FIGURES, *PRESENTATION_FIGURES]
+    names = [n for n in candidates if not args.figures or any(n.startswith(p) for p in args.figures)]
     if not names:
         sys.exit(f"no figure matches {args.figures}; see --list")
-    modes = MODES if args.mode == "both" else (args.mode,)
+    modes = ("presentation",) if args.presentation else MODES if args.mode == "both" else (args.mode,)
     failed = []
     for mode in modes:
         for name in names:
-            if FIGURES[name].presentation_only and mode != "presentation":
+            if name in PRESENTATION_FIGURES and mode != "presentation":
                 continue
             print(f"== {mode}: {name}", flush=True)
             env = {**os.environ, "FIGURE_MODE": mode}

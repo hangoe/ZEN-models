@@ -1,4 +1,4 @@
-"""Map of Europe: the ZEN-Europe nodes in ETH blue, all other countries white.
+"""Map of Europe: the ZEN-Europe nodes in ETH blue, all other countries white (presentation).
 
 Transparent background (for slides). Countries: Natural Earth 1:50m admin-0
 (data/naturalearth/), nodes: data/datasets/zen_europe/energy_system/set_nodes.csv.

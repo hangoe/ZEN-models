@@ -1,11 +1,13 @@
-"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A7, A11).
+"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A9, A10).
 
 One radar per limit scenario, after Pickering et al. (2022), Fig. 3B. Seven spokes: the
 electrification share of industrial heat, CO2 storage utilisation and imported biomass in
 2034 and 2050 (2050 in a lighter shade), and the total system cost. Radius 0 (inner
-ring) / 1 (outer ring) = the run's normalised axis values 0 / 1, i.e. the axis's own minimum /
-maximum from the min/max solves (identical to the unconstrained outer and inner ranges, which
-contain these solves); cost from C* to C* (1 + epsilon). Each spoke carries two ranges:
+ring) / 1 (outer ring) = fixed physical scales, the same for all runs: heat electrification
+and CO2 storage utilisation 0-100 %, imported biomass 0 to the model's import limit (summed
+hourly import availability, the hard cap in the model); cost from C* to C* (1 + epsilon),
+in the comparison figures with the larger epsilon of the two runs.
+Each spoke carries two ranges:
 
   wide light bar   outer approximation
   narrow dark bar  convex hull of the solved designs (inner approximation)
@@ -15,10 +17,10 @@ itself), at least LIMIT_ARC thick. Main figures: (a) no limit, (b)/(c) heat elec
 at its maximum / minimum, (d)-(f) cost limited to 10 / 5 / 1 % of the cost slack. Main run
 T1 only, Fig. A6: (a) no limit and legend, (b)-(e) CO2 storage and biomass at max / min.
 The comparison figures use the main layout with a second run as dashed outlines, both on
-the filled run's scale: Fig. A7 test run 1 (T2) filled, test run 2 (T3) dashed; Fig. A11
-T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed. In A11, wider T3 bars are clipped
-at the outer ring (T3's cost spoke fills it), and the cost panels limit both runs to the same
-absolute cost (T4's fraction of its slack; both runs have the same C*).
+the same scale: Fig. A9 test run 1 (T2) filled, test run 2 (T3) dashed; Fig. A10
+T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed. In A10, the cost spoke runs to T3's +1 %
+(T4's bar ends at 0.2), and the cost panels limit both runs to the same absolute cost (T4's
+fraction of its slack; both runs have the same C*).
 """
 
 import matplotlib.pyplot as plt
@@ -35,6 +37,7 @@ from .polytope import (
     RUN_TOLERANCE,
     YEARS,
     MgaRun,
+    biomass_import_limit_twh,
     cost_limit_ranges,
     extra_cost_bn,
     physical_band,
@@ -76,14 +79,14 @@ def spoke_color(spoke) -> str:
 
 
 class Scale:
-    """Scaled radius per spoke: the run's normalised axis value (0 / 1 = own min / max solve)."""
+    """Scaled radius per spoke, on fixed physical scales shared by all runs: heat and CCS
+    0-100 %, biomass 0 to the model's import limit; cost from C* to C* (1 + epsilon)."""
 
     def __init__(self, run: MgaRun):
-        p = run.poly
-        self.span = {"cost": (0.0, 100 * p.epsilon)}
+        self.span = {"cost": (0.0, 100 * run.poly.epsilon)}
         for metric, year in SPOKES[:-1]:
-            k = run.idx[f"{AXIS_PREFIX[metric]}_{year}"]
-            self.span[metric, year] = (to_display(metric, p.offset[k]), to_display(metric, p.offset[k] + p.scale[k]))
+            top = biomass_import_limit_twh(year) if metric == "biomass" else 100.0
+            self.span[metric, year] = (0.0, top)
 
     def __call__(self, spoke, value: float, clip: bool = True) -> float:
         lo, hi = self.span[spoke]
@@ -199,14 +202,14 @@ def scenario_title(scenario, run: MgaRun, letter: str) -> tuple[str, str]:
 
 
 def add_key(ax) -> None:
-    """Spoke names and the radial scale (min / max) on panel (a)."""
+    """Spoke names and the radial scale (0 / 100 %, biomass: import limit) on panel (a)."""
     ax.set_xticklabels([SPOKE_LABEL[s] for s in SPOKES])
     ax.tick_params(axis="x", labelsize=SIZE["value"] - 1, pad=3)
     for label, spoke in zip(ax.get_xticklabels(), SPOKES):
         label.set_color(INK if spoke == "cost" else METRIC_COLOR[spoke[0]])
         label.set_linespacing(0.95)
     theta = THETA["cost"] + STEP / 2
-    for r, text in ((0, "min"), (1, "max")):
+    for r, text in ((0, "0"), (1, "100%")):
         ax.text(theta, r, text, ha="center", va="center", fontsize=SIZE["value"] - 2, color=MUTED, zorder=7,
                 bbox=dict(facecolor="white", edgecolor="none", pad=0.2))
 
@@ -284,6 +287,7 @@ def overlay_radar(name: str, filled_id: str, dashed_id: str, labels: tuple[str, 
               label=f"Dashed: {labels[1]}"),
     ]
     scale = Scale(filled)
+    scale.span["cost"] = (0.0, 100 * max(filled.poly.epsilon, dashed.poly.epsilon))  # neither cost bar clipped
     radar_grid(name, MAIN_LAYOUT, filled, scale, handles, overlay=dashed, overlay_scale=scale)
 
 

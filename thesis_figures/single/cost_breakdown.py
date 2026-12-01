@@ -75,11 +75,11 @@ LEGEND_HEIGHT = 1.84  # in, legend block below the panels
 PANEL_HEIGHT_PER_UNIT = 0.763  # in per y unit of a panel
 
 
-def _bn(v: float) -> str:
+def bn_label(v: float) -> str:
     return f"{v:,.0f} bn" if abs(v) >= 10 else f"{v:,.1f} bn" if abs(v) >= 0.1 else f"{v:.2f} bn"
 
 
-def _technology_costs(r: Run) -> tuple[pd.Series, float, float]:
+def technology_costs(r: Run) -> tuple[pd.Series, float, float]:
     """(discounted CAPEX + OPEX per technology, total cost, carrier cost), bn EUR."""
     years = get_available_years(r.results)
     dfac = discount_factors(r.results, years)
@@ -95,7 +95,7 @@ def _technology_costs(r: Run) -> tuple[pd.Series, float, float]:
 def cost_breakdown(legacy_run: Run, no_flex_run: Run, name: str) -> None:
     runs = [legacy_run, no_flex_run]
     labels = [r.label for r in runs]
-    costs, npc_totals, carrier_tot = zip(*(_technology_costs(r) for r in runs))
+    costs, npc_totals, carrier_tot = zip(*(technology_costs(r) for r in runs))
 
     def grp(c: pd.Series, techs: list[str]) -> float:
         return float(c.reindex(techs).fillna(0.0).sum())
@@ -137,11 +137,11 @@ def cost_breakdown(legacy_run: Run, no_flex_run: Run, name: str) -> None:
                 label = names(n)
                 r_, g_, b_ = to_rgba(colors[n])[:3]
                 txt_color = "black" if 0.299 * r_ + 0.587 * g_ + 0.114 * b_ > 0.62 else "white"
-                ax.text(left + v * f / 2, y, (f"{label}\n" if label else "") + f"{100 * v / tot:.1f} %\n{_bn(v)}",
+                ax.text(left + v * f / 2, y, (f"{label}\n" if label else "") + f"{100 * v / tot:.1f} %\n{bn_label(v)}",
                         ha="center", va="center", fontsize=6.5, color=txt_color, linespacing=1.1)
             pos[n] = (left, left + v * f)
             left += v * f
-        ax.text(left + 0.006 * x_max, y + (0.14 if f != 1.0 else 0), _bn(tot), ha="left", va="center",
+        ax.text(left + 0.006 * x_max, y + (0.14 if f != 1.0 else 0), bn_label(tot), ha="left", va="center",
                 fontsize=7.5, fontweight="bold")
         return pos
 
@@ -210,3 +210,4 @@ def cost_breakdown(legacy_run: Run, no_flex_run: Run, name: str) -> None:
     fig.legend(handles=heat_handles, bbox_to_anchor=(0.0, 0.49 * lf), ncol=3,
                title="Low-temperature heating row (bottom)", **legend_kw)
     save_figure(fig, name)
+
