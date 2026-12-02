@@ -84,12 +84,18 @@ THESIS_FIGURES: dict[str, Figure] = {
         "A7", run_tests.convergence),
     "figA08_mga_run_tests_effort": Figure(
         "A8", run_tests.effort),
-    "figA09_mga_limit_radar_test_runs": Figure(
+    "figA09_mga_limit_radar_tolerance_eps001": Figure(
         "A9", limit_radar.test_runs_radar),
-    "figA10_mga_limit_radar_cost_slack": Figure(
+    "figA10_mga_limit_radar_cost_slack_tol001": Figure(
         "A10", limit_radar.cost_slack_radar),
     "figA11_mga_pairwise_hulls_cost_slack_vs_test_run": Figure(
         "A11", pairwise.pairwise_hulls),
+    "figA12_mga_limit_radar_normalisation": Figure(
+        "A12", limit_radar.normalisation_radar),
+    "figA13_mga_limit_radar_cost_slack_tol01": Figure(
+        "A13", limit_radar.cost_slack_tol01_radar),
+    "figA14_mga_limit_radar_normalisation_vs_test_run": Figure(
+        "A14", limit_radar.normalisation_vs_test_run_radar),
 }
 
 # In slide order. build(name) draws and saves the figure.

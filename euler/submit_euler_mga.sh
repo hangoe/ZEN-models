@@ -14,6 +14,8 @@
 #   sbatch --array=65 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh    # T5 (T6 = 64 same profile)
 #   sbatch --array=56,57,67 --time=5-00:00:00 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T2-T4: 1 ts, 16 x 2 threads
 #   sbatch --array=71-72 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T7/T8: as T4, 14-day default (72 needs plugin normalisation_reference)
+#   sbatch --array=73-74 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T9/T10: 56 with 9 / 13 axes (EV, 3 years)
+#   sbatch --array=75 --cpus-per-task=8 --mem-per-cpu=8G euler/submit_euler_mga.sh      # T11: 56 with batch 4 (4 x 2 threads)
 #   sbatch --array=21,32,33,45-47 --time=5-00:00:00 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # Z runs (dataset not included)
 # Refine a profile from `sacct -j <jobid> --format=JobID,Elapsed,MaxRSS,State`.
 ###############################################################################

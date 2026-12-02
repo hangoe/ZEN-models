@@ -1,4 +1,4 @@
-"""Convergence and computational effort of the MGA runs (thesis Fig. A9, A10, table data).
+"""Convergence and computational effort of the MGA runs (thesis Fig. A7, A8, table data).
 
 The runs are listed in runs/mga_runs.csv (run_id, Euler job IDs, settings): V = calibration
 runs with the earlier model version, Z = calibration runs with the first version of
@@ -65,32 +65,44 @@ RUNS = load_runs()
 # Effect groups: (tag, panel title, [(run_id, legend text)]).
 EFFECTS: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("tolerance", "Tolerance",
-     [("Z6", "tol 0.1"), ("Z7", "tol 0.01"), ("T2", "tol 0.1"), ("T3", "tol 0.01")]),
+     [("Z6", "tol 0.1"), ("Z7", "tol 0.01"), ("T2", "tol 0.1, slack 1%"), ("T3", "tol 0.01, slack 1%")]),
     ("dimensions", "Dimensions",
      [("Z7", "7 axes, tol 0.01, slack 1%"), ("Z2", "13 axes, tol 0.15, slack 7%"),
       ("Z1", "17 axes, tol 0.3, slack 7%")]),
     ("cost_slack", "Cost slack",
-     [("T3", "slack 1%"), ("T4", "slack 0.2%")]),
+     [("T3", "tol 0.01, slack 1%"), ("T4", "tol 0.01, slack 0.2%"),
+      ("T2", "tol 0.1, slack 1%"), ("T7", "tol 0.1, slack 0.2%")]),
+    ("normalisation", "Normalisation reference",
+     [("T4", "own bounds"), ("T8", "bounds of T3")]),
     ("batch_seed", "Batch size and seed",
      [("V1", "batch 4"), ("V2", "batch 4, seed 42"), ("V3", "batch 16")]),
     ("time_resolution", "Time series resolution and periods",
      [("V1", "1 ts, 7 periods"), ("V4", "3 ts, 7 periods"),
       ("V5", "10 ts, 7 periods"), ("V6", "1 ts, 4 periods")]),
 ]
-PAIRED_EFFECTS = {"tolerance", "cost_slack"}
+PAIRED_EFFECTS = {"tolerance", "cost_slack", "normalisation"}
 # Legend position per convergence panel where the default (center right) covers lines.
 LEGEND_LOC = {"dimensions": ("lower right", (1, 0)), "time_resolution": ("lower right", (1, 0.27))}
 
 # One colour per run, the same in every figure; the group shows in the lightness:
-# V full ETH colours, Z light tints, T black and greys (darker = tighter setting).
+# V full ETH colours, Z light tints, T black and greys (darker = tighter setting); T7 and
+# T8 dark ETH shades, as more greys would not be told apart.
 Z_TINT = 0.45
 NEAR_BLACK = "#1F1F1F"
+
+
+def eth_shade(hex_color: str, pct: float) -> str:
+    """Blend `hex_color` towards black by `pct` (0 = colour, 1 = black)."""
+    return "#" + "".join(f"{int(round(int(hex_color[i:i + 2], 16) * (1 - pct))):02x}" for i in (1, 3, 5))
+
+
 RUN_COLOR: dict[str, str] = {
     "V1": ETH_BRONZE, "V2": ETH_PURPLE, "V3": ETH_RED, "V4": ETH_GREEN, "V5": ETH_BLUE, "V6": ETH_PETROL,
     "Z1": eth_tint(ETH_PETROL, Z_TINT), "Z2": eth_tint(ETH_GREEN, Z_TINT), "Z3": eth_tint(ETH_BRONZE, Z_TINT),
     "Z4": eth_tint(ETH_GREY, Z_TINT), "Z5": eth_tint(ETH_RED, Z_TINT), "Z6": eth_tint(ETH_PURPLE, Z_TINT),
     "Z7": eth_tint(ETH_BLUE, Z_TINT),
     "T1": eth_tint(ETH_GREY, 0.3), "T2": ETH_GREY, "T3": NEAR_BLACK, "T4": eth_tint(ETH_GREY, 0.5),
+    "T7": eth_shade(ETH_RED, 0.3), "T8": eth_shade(ETH_PETROL, 0.3),
 }
 assert len(set(RUN_COLOR.values())) == len(RUN_COLOR), "run colours must be unique"
 

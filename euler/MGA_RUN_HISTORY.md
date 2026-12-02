@@ -296,6 +296,24 @@ max_iterations 6000 (~10 d at that rate) stays under the 14-day #SBATCH default
 72 should need fewer iterations. Same resource profile as 56/57:
   sbatch --array=71-72 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh
 
+task_id 73-75 (runs T9-T11, added 2026-12-02): test runs for the convergence
+effects in thesis Fig. A7/A8, so these effects can be shown with T runs instead of
+the old V/Z calibration runs. All are 56 (T2: 1 ts/yr, tolerance 0.1, epsilon 0.01)
+with one change each, and max_iterations 6000 so that only the CI rule stops them:
+  73 = T9:  axes_config config_mga_axes_ind_heating_thesis_ev.yaml -- adds the
+            passenger road electrification share (BEV / (BEV + ICE petrol + ICE
+            diesel)) in 2034/2050 -> 9 axes incl. cost.
+  74 = T10: axes_config config_mga_axes_ind_heating_thesis_ev_3years.yaml -- as 73
+            with the snapshot years 2034/2042/2050 -> 13 axes incl. cost.
+  75 = T11: batch_size = n_workers = 4 (vs 16), same axes as 56.
+Runtime (56 needed 212 evaluations / 27 min): more axes need many more
+evaluations. The old Z runs took 6,185 evaluations / 13 h with 13 axes, at the looser
+tol 0.15. Estimates: 75 about 1-3 h, 73 about 2-8 h, 74 about 10 h to 2 days.
+All fit the 14-day #SBATCH default (not overridden). The new axis configs must be
+on Euler (git pull) before submitting:
+  sbatch --array=73-74 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh   # 16 workers x 2 threads, as 56
+  sbatch --array=75 --cpus-per-task=8 --mem-per-cpu=8G euler/submit_euler_mga.sh       # 4 workers x 2 threads, ~40 GiB
+
 Run table: euler/mga_runs.csv maps each Euler job ID to a short run_id
 (V = old v9 calibration, Z = ZEN-Europe v1 calibration, T = thesis) with its
 settings (time steps, periods, axes, tolerance, slack, batch, CI target, ...).

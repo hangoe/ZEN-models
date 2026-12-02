@@ -1,4 +1,4 @@
-"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A9, A10).
+"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A9, A10, A12-A14).
 
 One radar per limit scenario, after Pickering et al. (2022), Fig. 3B. Seven spokes: the
 electrification share of industrial heat, CO2 storage utilisation and imported biomass in
@@ -20,7 +20,10 @@ The comparison figures use the main layout with a second run as dashed outlines,
 the same scale: Fig. A9 test run 1 (T2) filled, test run 2 (T3) dashed; Fig. A10
 T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed. In A10, the cost spoke runs to T3's +1 %
 (T4's bar ends at 0.2), and the cost panels limit both runs to the same absolute cost (T4's
-fraction of its slack; both runs have the same C*).
+fraction of its slack; both runs have the same C*). Fig. A12 T8 (normalisation bounds of T3)
+filled, T4 (own bounds) dashed; both have the cost slack 0.2 %. Fig. A13 T7 (cost slack 0.2 %)
+filled, T2 (cost slack 1 %) dashed, both tolerance 0.1, cost panels as in A10.
+Fig. A14 T8 filled, T3 (whose normalisation T8 uses; cost slack 1 %) dashed, cost panels as in A10.
 """
 
 import matplotlib.pyplot as plt
@@ -300,4 +303,23 @@ def test_runs_radar(name: str) -> None:
 def cost_slack_radar(name: str) -> None:
     """T4 (cost slack 0.2 %) filled, test run 2 (T3, cost slack 1 %) dashed, both on T4's scale."""
     overlay_radar(name, "T4", "T3", (f"cost slack 0.2%\n(tolerance {RUN_TOLERANCE['T4']})",
+                                     "test run 2\n(cost slack 1%)"), same_cost=True)
+
+
+def normalisation_radar(name: str) -> None:
+    """T8 (normalised to T3's bounds) filled, T4 (own bounds) dashed, both on T8's scale."""
+    overlay_radar(name, "T8", "T4", ("normalised to T3's bounds\n(cost slack 0.2%)",
+                                     "own normalisation\n(cost slack 0.2%)"))
+
+
+def cost_slack_tol01_radar(name: str) -> None:
+    """T7 (cost slack 0.2 %) filled, test run 1 (T2, cost slack 1 %) dashed, both tolerance 0.1."""
+    overlay_radar(name, "T7", "T2", (f"cost slack 0.2%\n(tolerance {RUN_TOLERANCE['T7']})",
+                                     "test run 1\n(cost slack 1%)"), same_cost=True)
+
+
+def normalisation_vs_test_run_radar(name: str) -> None:
+    """T8 (cost slack 0.2 %, normalised to T3's bounds) filled, test run 2 (T3, cost slack 1 %)
+    dashed; cost panels at T8's absolute cost."""
+    overlay_radar(name, "T8", "T3", ("normalised to T3's bounds\n(cost slack 0.2%)",
                                      "test run 2\n(cost slack 1%)"), same_cost=True)
