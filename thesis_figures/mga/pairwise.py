@@ -1,4 +1,4 @@
-"""Solved near-optimal designs of two runs projected on every axis pair (thesis Fig. A13,
+"""Solved near-optimal designs of two runs projected on every axis pair (thesis Fig. A18,
 corner plot as in Steen 2026).
 
 Axes: heat electrification, CO2 storage utilisation and imported biomass in 2034 / 2050, and

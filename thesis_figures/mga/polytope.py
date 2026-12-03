@@ -10,6 +10,8 @@ Runs (runs/mga_runs.csv): T1 is the main run (5 representative time steps per ye
 tolerance 0.1), T2 and T3 are test runs with 1 time step per year and tolerance 0.1 / 0.01,
 T4 repeats T3 with a cost slack of 0.2 % instead of 1 %, T7 repeats T2 with a cost slack of
 0.2 %, and T8 repeats T4 with the axis normalisation (min-max bounds) taken from T3.
+T9 / T10 repeat T2 with the EV share as extra axes (9 axes) and a third year (13 axes),
+T11 repeats T2 with batch size 4.
 """
 
 from dataclasses import dataclass, field
@@ -35,8 +37,15 @@ RUN_FOLDERS = {
           "_batch_bbofast_minmax_batch16_tol01_eps0002_FREEZE2022_ci095_ns4000",
     "T8": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol001_eps0002_NORM57_FREEZE2022_ci095_ns4000",
+    "T9": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV"
+          "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
+    "T10": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV_3Y"
+           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
+    "T11": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
+           "_batch_bbofast_minmax_batch4_tol01_eps001_FREEZE2022_ci095_ns4000",
 }
-RUN_TOLERANCE = {"T1": "0.1", "T2": "0.1", "T3": "0.01", "T4": "0.01", "T7": "0.1", "T8": "0.01"}
+RUN_TOLERANCE = {"T1": "0.1", "T2": "0.1", "T3": "0.01", "T4": "0.01", "T7": "0.1", "T8": "0.01",
+                 "T9": "0.1", "T10": "0.1", "T11": "0.1"}
 
 
 def load_run_polytope(run_id: str):

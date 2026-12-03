@@ -74,14 +74,19 @@ deterministic, so a regenerated figure is byte-identical if nothing changed.
 | Fig. A4 | `figA04_dsm_discharge_by_product` | DSM discharge by product | ZEN-Europe, No-TES-DSM-Pess |
 | Fig. A5 | `figA05_flexibility_matrix_time_steps` | Flexibility x time steps per year | No-Flex, ZEN-Europe, 10 and 20 ts |
 | Fig. A6 | `figA06_mga_limit_radar_ccs_biomass` | Near-optimal ranges, limits on carbon flows | MGA T1 |
-| Fig. A7 | `figA07_mga_run_tests_convergence` | Convergence of the MGA runs | MGA V, Z, T |
-| Fig. A8 | `figA08_mga_run_tests_effort` | Computational effort of the MGA runs (T1 as reference in every panel) | MGA V, Z, T |
-| Fig. A9 | `figA09_mga_limit_radar_tolerance_eps001` | As Fig. 7, tolerance 0.1 vs 0.01 (cost slack 1 %) | MGA T2, T3 |
-| Fig. A10 | `figA10_mga_limit_radar_cost_slack_tol001` | As Fig. 7, cost slack 0.2 % vs 1 % (tolerance 0.01) | MGA T4, T3 |
-| Fig. A11 | `figA11_mga_pairwise_hulls_cost_slack_vs_test_run` | 2D hulls on every axis pair, cost slack 0.2 % vs 1 % | MGA T4, T3 |
-| Fig. A12 | `figA12_mga_limit_radar_normalisation` | As Fig. 7, normalised to T3's bounds vs own bounds (cost slack 0.2 %) | MGA T8, T4 |
-| Fig. A13 | `figA13_mga_limit_radar_cost_slack_tol01` | As Fig. 7, cost slack 0.2 % vs 1 % (tolerance 0.1) | MGA T7, T2 |
+| Fig. A7 | `figA07_mga_run_tests_convergence` | Convergence of the MGA test runs, one setting changed per panel | MGA T runs |
+| Fig. A8 | `figA08_mga_run_tests_effort` | Computational effort of the MGA test runs, same panels as A7 | MGA T runs |
+| Fig. A9 | `figA09_mga_limit_radar_precision_all_runs` | Hull and outer ranges of all T runs at cost ≤ +0.01 % (precision) | MGA T runs |
+| Fig. A10 | `figA10_mga_limit_radar_tolerance_eps001` | As Fig. 7, tolerance 0.1 vs 0.01 (cost slack 1 %) | MGA T2, T3 |
+| Fig. A11 | `figA11_mga_limit_radar_cost_slack_tol001` | As Fig. 7, cost slack 0.2 % vs 1 % (tolerance 0.01) | MGA T4, T3 |
+| Fig. A12 | `figA12_mga_limit_radar_cost_slack_tol01` | As Fig. 7, cost slack 0.2 % vs 1 % (tolerance 0.1) | MGA T7, T2 |
+| Fig. A13 | `figA13_mga_limit_radar_normalisation` | As Fig. 7, normalised to T3's bounds vs own bounds (cost slack 0.2 %) | MGA T8, T4 |
 | Fig. A14 | `figA14_mga_limit_radar_normalisation_vs_test_run` | As Fig. 7, T8 vs the run whose normalisation it uses | MGA T8, T3 |
+| Fig. A15 | `figA15_mga_limit_radar_number_of_axes` | As Fig. 7, 9 axes (+ EV share) vs 7 axes | MGA T9, T2 |
+| Fig. A16 | `figA16_mga_limit_radar_batch_size` | As Fig. 7, batch 4 vs 16 | MGA T11, T2 |
+| Fig. A17 | `figA17_mga_limit_radar_time_resolution` | As Fig. 7, 5 vs 1 time steps per year | MGA T1, T2 |
+| Fig. A18 | `figA18_mga_pairwise_hulls_cost_slack_vs_test_run` | 2D hulls on every axis pair, cost slack 0.2 % vs 1 % | MGA T4, T3 |
+| – | `fig_placeholder` | As Fig. 7, T4 alone (placeholder, number open) | MGA T4 |
 
 ### Presentation figures
 

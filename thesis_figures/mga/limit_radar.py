@@ -1,4 +1,4 @@
-"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A9, A10, A12-A14).
+"""Near-optimal ranges under additional limits as radar charts (thesis Fig. 7, A6, A10-A17).
 
 One radar per limit scenario, after Pickering et al. (2022), Fig. 3B. Seven spokes: the
 electrification share of industrial heat, CO2 storage utilisation and imported biomass in
@@ -17,13 +17,15 @@ itself), at least LIMIT_ARC thick. Main figures: (a) no limit, (b)/(c) heat elec
 at its maximum / minimum, (d)-(f) cost limited to 10 / 5 / 1 % of the cost slack. Main run
 T1 only, Fig. A6: (a) no limit and legend, (b)-(e) CO2 storage and biomass at max / min.
 The comparison figures use the main layout with a second run as dashed outlines, both on
-the same scale: Fig. A9 test run 1 (T2) filled, test run 2 (T3) dashed; Fig. A10
-T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed. In A10, the cost spoke runs to T3's +1 %
+the same scale: Fig. A10 T2 (tolerance 0.1) filled, T3 (tolerance 0.01) dashed; Fig. A11
+T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed. In A11, the cost spoke runs to T3's +1 %
 (T4's bar ends at 0.2), and the cost panels limit both runs to the same absolute cost (T4's
-fraction of its slack; both runs have the same C*). Fig. A12 T8 (normalisation bounds of T3)
-filled, T4 (own bounds) dashed; both have the cost slack 0.2 %. Fig. A13 T7 (cost slack 0.2 %)
-filled, T2 (cost slack 1 %) dashed, both tolerance 0.1, cost panels as in A10.
-Fig. A14 T8 filled, T3 (whose normalisation T8 uses; cost slack 1 %) dashed, cost panels as in A10.
+fraction of its slack; both runs have the same C*). Fig. A13 T8 (normalisation bounds of T3)
+filled, T4 (own bounds) dashed; both have the cost slack 0.2 %. Fig. A12 T7 (cost slack 0.2 %)
+filled, T2 (cost slack 1 %) dashed, both tolerance 0.1, cost panels as in A11.
+Fig. A14 T8 filled, T3 (whose normalisation T8 uses; cost slack 1 %) dashed, cost panels as in A11.
+Fig. A15-A17 compare T2 with the run that changes one setting (filled): T9 (+ EV share axes),
+T11 (batch 4) and T1 (5 ts per year, own C*).
 """
 
 import matplotlib.pyplot as plt
@@ -46,6 +48,7 @@ from .polytope import (
     physical_band,
     to_display,
 )
+from .run_tests import RUN_NOTE
 
 INK, MUTED = "#333333", "#6F6F6F"
 GREY = ETH_GREY
@@ -267,18 +270,25 @@ def radar_grid(name: str, layout: list, run: MgaRun, scale: Scale, extra_handles
     save_figure(fig, name, dpi=200)
 
 
-def main_run_radar(name: str, appendix: bool = False) -> None:
-    """Main run T1."""
-    run = MgaRun("T1")
+def main_run_radar(name: str, appendix: bool = False, run_id: str = "T1") -> None:
+    """Main run T1 (or another single run, e.g. T4 for fig_placeholder)."""
+    run = MgaRun(run_id)
     radar_grid(name, APPENDIX_LAYOUT if appendix else MAIN_LAYOUT, run, Scale(run))
 
 
-def overlay_radar(name: str, filled_id: str, dashed_id: str, labels: tuple[str, str],
-                  same_cost: bool = False) -> None:
+def run_label(run: MgaRun) -> str:
+    """Legend text: run ID (and what sets it apart), then its tolerance and cost slack."""
+    extra = f" ({RUN_NOTE[run.run_id]})" if run.run_id in RUN_NOTE else ""
+    return (f"{run.run_id}{extra}\n(tol {RUN_TOLERANCE[run.run_id]}, "
+            f"cost slack {100 * run.poly.epsilon:g}%)")
+
+
+def overlay_radar(name: str, filled_id: str, dashed_id: str, same_cost: bool = False) -> None:
     """Run `filled_id` filled, run `dashed_id` dashed, both on the filled run's scale.
     same_cost: in the cost panels, limit the dashed run to the filled run's absolute cost
     (needs the same C*) instead of the same fraction of its own slack."""
     filled, dashed = MgaRun(filled_id), MgaRun(dashed_id)
+    labels = (run_label(filled), run_label(dashed))
     if same_cost:
         assert np.isclose(filled.poly.c_star, dashed.poly.c_star), "same_cost needs the same C*"
         ratio = filled.poly.epsilon / dashed.poly.epsilon
@@ -295,31 +305,42 @@ def overlay_radar(name: str, filled_id: str, dashed_id: str, labels: tuple[str, 
 
 
 def test_runs_radar(name: str) -> None:
-    """Test run 1 (T2) filled, test run 2 (T3) dashed, both on T2's scale."""
-    overlay_radar(name, "T2", "T3", (f"test run 1\n(tolerance {RUN_TOLERANCE['T2']})",
-                                     f"test run 2\n(tolerance {RUN_TOLERANCE['T3']})"))
+    """T2 (tolerance 0.1) filled, T3 (tolerance 0.01) dashed, both on T2's scale."""
+    overlay_radar(name, "T2", "T3")
 
 
 def cost_slack_radar(name: str) -> None:
-    """T4 (cost slack 0.2 %) filled, test run 2 (T3, cost slack 1 %) dashed, both on T4's scale."""
-    overlay_radar(name, "T4", "T3", (f"cost slack 0.2%\n(tolerance {RUN_TOLERANCE['T4']})",
-                                     "test run 2\n(cost slack 1%)"), same_cost=True)
+    """T4 (cost slack 0.2 %) filled, T3 (cost slack 1 %) dashed, both tolerance 0.01."""
+    overlay_radar(name, "T4", "T3", same_cost=True)
 
 
 def normalisation_radar(name: str) -> None:
-    """T8 (normalised to T3's bounds) filled, T4 (own bounds) dashed, both on T8's scale."""
-    overlay_radar(name, "T8", "T4", ("normalised to T3's bounds\n(cost slack 0.2%)",
-                                     "own normalisation\n(cost slack 0.2%)"))
+    """T8 (normalised to T3's bounds) filled, T4 (own bounds) dashed, both cost slack 0.2 %."""
+    overlay_radar(name, "T8", "T4")
 
 
 def cost_slack_tol01_radar(name: str) -> None:
-    """T7 (cost slack 0.2 %) filled, test run 1 (T2, cost slack 1 %) dashed, both tolerance 0.1."""
-    overlay_radar(name, "T7", "T2", (f"cost slack 0.2%\n(tolerance {RUN_TOLERANCE['T7']})",
-                                     "test run 1\n(cost slack 1%)"), same_cost=True)
+    """T7 (cost slack 0.2 %) filled, T2 (cost slack 1 %) dashed, both tolerance 0.1."""
+    overlay_radar(name, "T7", "T2", same_cost=True)
 
 
 def normalisation_vs_test_run_radar(name: str) -> None:
-    """T8 (cost slack 0.2 %, normalised to T3's bounds) filled, test run 2 (T3, cost slack 1 %)
-    dashed; cost panels at T8's absolute cost."""
-    overlay_radar(name, "T8", "T3", ("normalised to T3's bounds\n(cost slack 0.2%)",
-                                     "test run 2\n(cost slack 1%)"), same_cost=True)
+    """T8 (cost slack 0.2 %, normalised to T3's bounds) filled, T3 (cost slack 1 %) dashed;
+    cost panels at T8's absolute cost."""
+    overlay_radar(name, "T8", "T3", same_cost=True)
+
+
+def dimensions_radar(name: str) -> None:
+    """T9 (+ EV share axes, 9 axes) filled, T2 (7 axes) dashed; same model, same C*."""
+    overlay_radar(name, "T9", "T2")
+
+
+def batch_radar(name: str) -> None:
+    """T11 (batch 4) filled, T2 (batch 16) dashed; same model, same C*."""
+    overlay_radar(name, "T11", "T2")
+
+
+def time_resolution_radar(name: str) -> None:
+    """T1 (main run, 5 ts per year) filled, T2 (1 ts per year) dashed. The two models differ, so
+    C* differs too; the cost panels use each run's own fraction of its 1 % slack."""
+    overlay_radar(name, "T1", "T2")
