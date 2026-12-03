@@ -86,24 +86,8 @@ THESIS_FIGURES: dict[str, Figure] = {
         "A8", run_tests.effort),
     "figA09_mga_limit_radar_precision_all_runs": Figure(
         "A9", run_precision.precision_radar),
-    "figA10_mga_limit_radar_tolerance_eps001": Figure(
-        "A10", limit_radar.test_runs_radar),
-    "figA11_mga_limit_radar_cost_slack_tol001": Figure(
-        "A11", limit_radar.cost_slack_radar),
-    "figA12_mga_limit_radar_cost_slack_tol01": Figure(
-        "A12", limit_radar.cost_slack_tol01_radar),
-    "figA13_mga_limit_radar_normalisation": Figure(
-        "A13", limit_radar.normalisation_radar),
-    "figA14_mga_limit_radar_normalisation_vs_test_run": Figure(
-        "A14", limit_radar.normalisation_vs_test_run_radar),
-    "figA15_mga_limit_radar_number_of_axes": Figure(
-        "A15", limit_radar.dimensions_radar),
-    "figA16_mga_limit_radar_batch_size": Figure(
-        "A16", limit_radar.batch_radar),
-    "figA17_mga_limit_radar_time_resolution": Figure(
-        "A17", limit_radar.time_resolution_radar),
-    "figA18_mga_pairwise_hulls_cost_slack_vs_test_run": Figure(
-        "A18", pairwise.pairwise_hulls),
+    "figA10_mga_pairwise_hulls_cost_slack_vs_test_run": Figure(
+        "A10", pairwise.pairwise_hulls),
     "fig_placeholder": Figure(  # T4 alone in the Fig. 7 layout; placeholder, number not decided
         "placeholder", lambda name: limit_radar.main_run_radar(name, run_id="T4")),
 }

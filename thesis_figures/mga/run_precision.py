@@ -5,8 +5,9 @@ utilisation and imported biomass in 2034 / 2050), all at the same absolute cost 
 (CUT_PERCENT above each run's own C*; T1 has its own C* because of its 5 time steps).
 Each spoke holds one thin bar per run, in the run colours of Fig. A7/A8: light = outer
 approximation, dark = hull of the solved designs. A run is precise where the two agree.
-Fixed physical scales as in Fig. 7 (0-100 %, biomass 0 to the import limit). The run IDs
-are written at the rim of the first spoke (Heat 2034).
+Fixed physical scales as in Fig. 7: both spokes of a metric run from 0 to its larger (2050)
+physical maximum, written at the rim between them; rings at 0-100 %. The run IDs are written
+at the rim of the first spoke (Heat 2034).
 
 The cut is +0.01 % above C*: 5 % of the slack of the 0.2 %-slack runs (T4, T7, T8) and
 1 % of the slack of the 1 %-slack runs, the tightest cut every run can show. Runs whose
@@ -19,16 +20,17 @@ from matplotlib.patches import Patch
 
 from ..paths import MGA_RESULTS_DIR
 from ..style import ETH_GREY, REPORT_WIDTH, save_figure
-from .limit_radar import INK, METRIC_COLOR, MUTED, NAME, R_ORIGIN, SIZE
+from .limit_radar import INK, METRIC_COLOR, MUTED, NAME, R_ORIGIN, RING_TEXTS, SIZE, max_label
 from .polytope import (
     METRICS,
     RUN_FOLDERS,
     RUN_TOLERANCE,
     YEARS,
-    biomass_import_limit_twh,
     cost_limit_ranges,
     extra_cost_bn,
     load_run_polytope,
+    physical_max,
+    radar_max,
 )
 from .run_tests import RUN_COLOR, RUN_NOTE
 
@@ -42,11 +44,6 @@ OUTER_ALPHA = 0.35
 RINGS = 4  # radial grid rings
 
 
-def span(spoke) -> float:
-    metric, year = spoke
-    return biomass_import_limit_twh(year) if metric == "biomass" else 100.0
-
-
 def load_cut(run_id: str) -> dict | None:
     """{"inner"/"outer": {spoke: (lo, hi)}} at the cut, plus the cost slack; None if not on disk."""
     if not (MGA_RESULTS_DIR / RUN_FOLDERS[run_id]).exists():
@@ -56,7 +53,9 @@ def load_cut(run_id: str) -> dict | None:
     idx = {name: i for i, name in enumerate(poly.names)}
     fraction = CUT_PERCENT / 100 / poly.epsilon  # of the run's own slack
     result = cost_limit_ranges(poly, idx, fraction)
-    return {**result, "epsilon": poly.epsilon, "c_star": poly.c_star}
+    top = {metric: radar_max(poly, metric) for metric in METRICS}  # physical
+    span = {(m, y): top[m] if m == "biomass" else 100 * top[m] / physical_max(poly, m, y) for m, y in SPOKES}
+    return {**result, "epsilon": poly.epsilon, "c_star": poly.c_star, "top": top, "span": span}
 
 
 def label(run_id: str, epsilon: float) -> str:
@@ -100,6 +99,14 @@ def ring_labels(ax, r_max: float, texts: list[str]) -> None:
                 bbox=dict(facecolor="white", edgecolor="none", pad=0.2))
 
 
+def max_labels(ax, r_max: float, top: dict) -> None:
+    """Physical maximum of each metric at the rim, on the grid line between its two spokes."""
+    for metric in METRICS:
+        ax.text(THETA[metric, YEARS[0]] + STEP / 2, r_max, max_label(top[metric], metric), ha="center",
+                va="center", fontsize=SIZE["value"] - 2, color=METRIC_COLOR[metric], zorder=7,
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.2))
+
+
 def run_thetas(n: int) -> tuple[list[float], float]:
     """Angular offsets of the n run bars within a spoke's sector, and their width."""
     width = SECTOR * STEP / n
@@ -131,7 +138,7 @@ def precision_radar(name: str) -> None:
         color = RUN_COLOR[rid]
         for spoke in SPOKES:
             theta = (THETA[spoke] + offset) % (2 * np.pi)
-            s = span(spoke)
+            s = data["span"][spoke]
             (olo, ohi), (ilo, ihi) = data["outer"][spoke], data["inner"][spoke]
             ax.bar(theta, max((ohi - olo) / s, 0.01), bottom=olo / s, width=0.92 * width, color=color,
                    alpha=OUTER_ALPHA, linewidth=0, zorder=3)
@@ -141,7 +148,11 @@ def precision_radar(name: str) -> None:
                 run_id_label(ax, theta, rid)
     full_circle(ax)
     spoke_labels(ax, 1.0)
-    ring_labels(ax, 1.0, ["0", "", "50%", "", "100%"])
+    ring_labels(ax, 1.0, RING_TEXTS)
+    tops = {rid: data["top"] for rid, data in runs.items()}
+    top = next(iter(tops.values()))
+    assert all(np.allclose(list(t.values()), list(top.values())) for t in tops.values()), tops
+    max_labels(ax, 1.0, top)
     bn = sorted({round(extra_cost_bn(CUT_PERCENT, data["c_star"]), 1) for data in runs.values()})
     bn_text = f"{bn[0]:g}" if len(bn) == 1 else f"{bn[0]:g}-{bn[-1]:g}"
     fig.text(0.5, 0.985, f"Near-optimal ranges at cost $\\leq$ +{CUT_PERCENT:g}% above $C^*$ (+{bn_text} bn EUR)",

@@ -77,6 +77,25 @@ def biomass_import_limit_twh(year: int) -> float:
     return float((hourly * variation).sum() * 8760 * 1e-3)
 
 
+PHYSICAL_UNIT = {"heat": "TWh", "ccs": "Mt", "biomass": "TWh"}
+
+
+def physical_max(poly, metric: str, year: int) -> float:
+    """Physical value at 100 % of an axis in `year`: heat = electrified heat if all industrial
+    heat were electric (frozen output denominator, GWh -> TWh), CCS = annual CO2 storage limit
+    (kt -> Mt CO2), biomass = import limit (TWh)."""
+    if metric == "biomass":
+        return biomass_import_limit_twh(year)
+    axis = next(a for a in poly.meta["axes"] if a["name"] == f"{AXIS_PREFIX[metric]}_{year}")
+    return 1e-3 * (axis["output_ratio_denominator_baseline"] or axis["limit_utilisation_denominator"])
+
+
+def radar_max(poly, metric: str) -> float:
+    """Common physical maximum of the spokes of `metric`: the larger of its years (2050 for all
+    three; heat demand and the CO2 storage limit are the same in both years)."""
+    return max(physical_max(poly, metric, year) for year in YEARS)
+
+
 def to_display(metric: str, value: float) -> float:
     """Axis value in physical units -> as plotted: shares in %, biomass GWh -> TWh."""
     return 1e-3 * value if metric == "biomass" else 100 * value
