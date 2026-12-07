@@ -9,9 +9,9 @@ Fixed physical scales as in Fig. 7: both spokes of a metric run from 0 to its la
 physical maximum, written at the rim between them; rings at 0-100 %. The run IDs are written
 at the rim of the first spoke (Heat 2034).
 
-The cut is +0.01 % above C*: 5 % of the slack of the 0.2 %-slack runs (T4, T7, T8) and
+The cut is +0.01 % above C*: 5 % of the slack of the 0.2 %-slack runs (T5, T4, T6) and
 1 % of the slack of the 1 %-slack runs, the tightest cut every run can show. Runs whose
-folder is not on disk (e.g. T10 while it is running) are left out.
+folder is not on disk (e.g. T11 while it is running) are left out.
 """
 
 import matplotlib.pyplot as plt
@@ -35,7 +35,7 @@ from .polytope import (
 from .run_tests import RUN_COLOR, RUN_NOTE
 
 CUT_PERCENT = 0.01  # % above C*
-RUN_ORDER = ["T2", "T3", "T4", "T7", "T8", "T9", "T10", "T11", "T1"]  # clockwise within a spoke
+RUN_ORDER = ["T2", "T3", "T4", "T5", "T6", "T7", "T8", "T11", "T1"]  # clockwise within a spoke
 SPOKES = [(m, y) for m in METRICS for y in YEARS]
 STEP = 2 * np.pi / len(SPOKES)
 THETA = {spoke: i * STEP for i, spoke in enumerate(SPOKES)}

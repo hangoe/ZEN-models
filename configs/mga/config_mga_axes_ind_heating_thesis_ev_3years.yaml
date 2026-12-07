@@ -1,5 +1,5 @@
-# As config_mga_axes_ind_heating_thesis_ev.yaml (task 73, T9) with a third snapshot year
-# (task_id 74, run T10). Years 2034, 2042 and 2050 (all model years, 2022 + 4k). 13 axes:
+# As config_mga_axes_ind_heating_thesis_ev.yaml (task 73, T7) with a third snapshot year
+# (task_id 74, run T11). Years 2034, 2042 and 2050 (all model years, 2022 + 4k). 13 axes:
 # 3 x heat electrification, 3 x passenger road electrification, 3 x CO2 storage
 # utilisation, 3 x imported biomass, + cost.
 # Test run for the effect of the number of axes on convergence (thesis Fig. A7/A8).

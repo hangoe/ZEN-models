@@ -256,6 +256,6 @@ def radar_grid(name: str, layout: list, run: MgaRun, scale: Scale, extra_handles
 
 
 def main_run_radar(name: str, appendix: bool = False, run_id: str = "T1") -> None:
-    """Main run T1 (or another single run, e.g. T4 for fig_placeholder)."""
+    """Main run T1 (or another single run, e.g. T5 for fig_placeholder)."""
     run = MgaRun(run_id)
     radar_grid(name, APPENDIX_LAYOUT if appendix else MAIN_LAYOUT, run, Scale(run))

@@ -8,10 +8,10 @@ inner or the outer approximation, each a small LP.
 
 Runs (runs/mga_runs.csv): T1 is the main run (5 representative time steps per year,
 tolerance 0.1), T2 and T3 are test runs with 1 time step per year and tolerance 0.1 / 0.01,
-T4 repeats T3 with a cost slack of 0.2 % instead of 1 %, T7 repeats T2 with a cost slack of
-0.2 %, and T8 repeats T4 with the axis normalisation (min-max bounds) taken from T3.
-T9 / T10 repeat T2 with the EV share as extra axes (9 axes) and a third year (13 axes),
-T11 repeats T2 with batch size 4.
+T5 repeats T3 with a cost slack of 0.2 % instead of 1 %, T4 repeats T2 with a cost slack of
+0.2 %, and T6 repeats T5 with the axis normalisation (min-max bounds) taken from T3.
+T7 / T11 repeat T2 with the EV share as extra axes (9 axes) and a third year (13 axes),
+T8 repeats T2 with batch size 4.
 """
 
 from dataclasses import dataclass, field
@@ -31,21 +31,21 @@ RUN_FOLDERS = {
           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
     "T3": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol001_eps001_FREEZE2022_ci095_ns4000",
-    "T4": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
+    "T5": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol001_eps0002_FREEZE2022_ci095_ns4000",
-    "T7": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
+    "T4": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol01_eps0002_FREEZE2022_ci095_ns4000",
-    "T8": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
+    "T6": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol001_eps0002_NORM57_FREEZE2022_ci095_ns4000",
-    "T9": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV"
+    "T7": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV"
           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
-    "T10": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV_3Y"
+    "T11": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV_3Y"
            "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
-    "T11": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
+    "T8": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
            "_batch_bbofast_minmax_batch4_tol01_eps001_FREEZE2022_ci095_ns4000",
 }
-RUN_TOLERANCE = {"T1": "0.1", "T2": "0.1", "T3": "0.01", "T4": "0.01", "T7": "0.1", "T8": "0.01",
-                 "T9": "0.1", "T10": "0.1", "T11": "0.1"}
+RUN_TOLERANCE = {"T1": "0.1", "T2": "0.1", "T3": "0.01", "T5": "0.01", "T4": "0.1", "T6": "0.01",
+                 "T7": "0.1", "T11": "0.1", "T8": "0.1"}
 
 
 def load_run_polytope(run_id: str):
@@ -182,7 +182,7 @@ def axis_limit_ranges(poly, axis_idx, limited: str, band) -> dict:
 
 def cost_limit_ranges(poly, axis_idx, fraction: float) -> dict:
     """{"inner"/"outer": ranges} with the cost limited to `fraction` of the run's own cost slack.
-    The limit is set in physical cost: T8 keeps T3's normalisation, so its scaled cost axis
+    The limit is set in physical cost: T6 keeps T3's normalisation, so its scaled cost axis
     runs to T3's slack (1 %), not its own (0.2 %). Same as `fraction` where scale = eps C*."""
     ceiling = fraction * poly.epsilon * poly.c_star / poly.scale[poly.cost_col]
     return _ranges(poly, axis_idx, [], [(poly.cost_col, ceiling)])

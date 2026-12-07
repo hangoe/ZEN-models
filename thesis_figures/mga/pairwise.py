@@ -84,7 +84,7 @@ def hull_outline(points: np.ndarray) -> tuple[np.ndarray, float]:
     return points[np.append(hull.vertices, hull.vertices[0])], hull.volume
 
 
-def pairwise_hulls(name: str, reference: str = "T3", compare: str = "T4",
+def pairwise_hulls(name: str, reference: str = "T3", compare: str = "T5",
                    labels: tuple[str, str] = ("Test run 2 (cost slack 1%)", "Cost slack 0.2%")) -> None:
     ref, comp = (display_values(load_run_polytope(r)) for r in (reference, compare))
     fig, panels = corner_grid()

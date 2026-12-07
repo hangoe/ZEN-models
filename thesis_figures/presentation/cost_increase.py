@@ -27,18 +27,18 @@ from ..style import (
 def cost_increase(legacy_run: Run, no_flex_run: Run, name: str) -> None:
     """Two stacked bars. Top: ZEN-Europe-Legacy total cost (grey) plus the
     increase to ZEN-Europe (dark). Bottom: that increase, zoomed to the full width (dashed
-    connectors), split into the new industry sectors (petrol tints), the low-temperature
+    connectors), split into the additional industry sectors paper, food and glass & ceramics (petrol), the low-temperature
     industrial heating technologies (magenta), power generation (blue), transport (green)
-    and everything else (light blue, incl. the change of steel, cement and chemicals)."""
+    and everything else (light blue, incl. the change of steel, cement and chemicals;
+    no value written)."""
     (c_leg, tot_leg, _), (c_new, tot_new, _) = (technology_costs(r) for r in (legacy_run, no_flex_run))
 
     def delta(techs: list[str]) -> float:
         return float(c_new.reindex(techs).fillna(0.0).sum() - c_leg.reindex(techs).fillna(0.0).sum())
 
     d_tot = tot_new - tot_leg
-    sectors = [("Paper", ["Paper"]), ("Food", ["Food"]), ("Glass &\nceramics", ["Glass & ceramics"])]
-    petrol = [ETH_PETROL, eth_tint(ETH_PETROL, 0.3), eth_tint(ETH_PETROL, 0.55)]
-    parts = [(lab, delta([t for g in gs for t in INDUSTRY_GROUPS[g]]), col) for (lab, gs), col in zip(sectors, petrol)]
+    new_sectors = ["Paper", "Food", "Glass & ceramics"]
+    parts = [("Additional\nindustry sectors", delta([t for g in new_sectors for t in INDUSTRY_GROUPS[g]]), ETH_PETROL)]
     parts.append(("Industrial\nheating", delta(INDUSTRY_GROUPS["Low-T heating (incl. TES)"]), ETH_PURPLE))
     parts.append(("Power\ngeneration", delta(SECTOR_TECHS["Power generation"]), ETH_BLUE))
     parts.append(("Transport", delta(SECTOR_TECHS["Transport"]), ETH_GREEN))
@@ -66,7 +66,7 @@ def cost_increase(legacy_run: Run, no_flex_run: Run, name: str) -> None:
     for k, (lab, v, col) in enumerate(parts):
         w = v * f
         ax.barh(y2, w, left=left, height=h, color=col, edgecolor="white", linewidth=0.8)
-        txt = f"{lab}\n+{bn_label(v)}"
+        txt = lab if lab == "Others" else f"{lab}\n+{bn_label(v)}"
         if k in narrow:  # label below the bar, to the right of a leader
             dx = 0.012 * tot_new
             ax.plot([left + w / 2, left + w / 2 + dx], [y2 - h / 2, y2 - h / 2 - 0.2], color="#333333", lw=0.6)

@@ -71,15 +71,15 @@ EFFECTS: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("tolerance", "Tolerance",
      [("T2", "tol 0.1"), ("T3", "tol 0.01")]),
     ("dimensions", "Number of axes",
-     [("T2", "7 axes"), ("T9", "9 axes (+ EV share)"), ("T10", "13 axes (+ EV, 3 years)")]),
+     [("T2", "7 axes"), ("T7", "9 axes (+ EV share)"), ("T11", "13 axes (+ EV, 3 years)")]),
     ("cost_slack_tol001", "Cost slack (tol 0.01)",
-     [("T3", "slack 1%"), ("T4", "slack 0.2%")]),
+     [("T3", "slack 1%"), ("T5", "slack 0.2%")]),
     ("cost_slack_tol01", "Cost slack (tol 0.1)",
-     [("T2", "slack 1%"), ("T7", "slack 0.2%")]),
+     [("T2", "slack 1%"), ("T4", "slack 0.2%")]),
     ("normalisation", "Normalisation (tol 0.01, slack 0.2%)",
-     [("T4", "own bounds"), ("T8", "bounds of T3")]),
+     [("T5", "own bounds"), ("T6", "bounds of T3")]),
     ("batch", "Batch size",
-     [("T2", "batch 16"), ("T11", "batch 4")]),
+     [("T2", "batch 16"), ("T8", "batch 4")]),
     ("time_resolution", "Time series resolution",
      [("T2", "1 ts per year"), ("T1", "5 ts per year")]),
 ]
@@ -89,14 +89,14 @@ PAIRED_EFFECTS = {tag for tag, _, members in EFFECTS if len(members) == 2}
 # black, the others one ETH colour each.
 NEAR_BLACK = "#1F1F1F"
 RUN_COLOR: dict[str, str] = {
-    "T2": NEAR_BLACK, "T3": ETH_BLUE, "T4": ETH_PETROL, "T7": ETH_RED, "T8": ETH_BRONZE,
-    "T1": ETH_GREY, "T9": ETH_GREEN, "T10": eth_tint(ETH_GREEN, 0.45), "T11": ETH_PURPLE,
+    "T2": NEAR_BLACK, "T3": ETH_BLUE, "T5": ETH_PETROL, "T4": ETH_RED, "T6": ETH_BRONZE,
+    "T1": ETH_GREY, "T7": ETH_GREEN, "T11": eth_tint(ETH_GREEN, 0.45), "T8": ETH_PURPLE,
 }
 assert len(set(RUN_COLOR.values())) == len(RUN_COLOR), "run colours must be unique"
 
-# What sets a run apart from the T2/T3/T4 family (legends of Fig. A7 and the radars).
-RUN_NOTE = {"T1": "5 ts per year", "T8": "T3's normalisation", "T9": "9 axes incl. EV share",
-            "T10": "13 axes incl. EV, 3 years", "T11": "batch 4"}
+# What sets a run apart from the T2/T3/T5 family (legends of Fig. A7 and the radars).
+RUN_NOTE = {"T1": "5 ts per year", "T6": "T3's normalisation", "T7": "9 axes incl. EV share",
+            "T11": "13 axes incl. EV, 3 years", "T8": "batch 4"}
 
 
 def run_text(run_id: str) -> str:

@@ -260,22 +260,22 @@ Both were running on Euler as of 2026-11-26 (jobs 22390122_64, 22390129_67).
 Decision 2026-11-26: run 64 is not used in the thesis (it changes tolerance and
 slack at once vs. 54); 67 vs 57 is the only clean cost-slack pair.
 
-task_id 65 (run T5, added 2026-11-27): 54 (5 ts/yr, tolerance_explore 0.1,
+task_id 65 (run T9, added 2026-11-27): 54 (5 ts/yr, tolerance_explore 0.1,
 numeric_focus 2, solver_threads 8) with epsilon 0.01 -> 0.002 and
 max_iterations 300 -> 50, i.e. the 5-ts cost-slack counterpart of 67 vs 57.
 Status pending in runs/mga_runs.csv (no job ID yet). Same resource profile as 54/64:
   sbatch --array=65 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh
 Submitted 2026-11-27 as job 22736967_65.
 Run 64 (job 22390122_64) was dropped from parameters_mga.csv in the 2026-11-26
-cleanup and restored 2026-11-27; it is T6 in runs/mga_runs.csv. Job 22390122_64
+cleanup and restored 2026-11-27; it is T10 in runs/mga_runs.csv. Job 22390122_64
 ended NODE_FAIL after 1 d 21 h 44 min (Euler node failure, no Python traceback;
 .err just stops mid-run after the usual linopy warnings and "The optimization
 is suboptimal" lines).
 TODO: once run 65 is done, fill in job_id/status in runs/mga_runs.csv and add
-T5 to the figures (EFFECTS in thesis_figures/mga/run_tests.py, e.g. a
-T1-vs-T5 cost-slack pair, and the polytope/radar figures as needed).
+T9 to the figures (EFFECTS in thesis_figures/mga/run_tests.py, e.g. a
+T1-vs-T9 cost-slack pair, and the polytope/radar figures as needed).
 
-task_id 71/72 (runs T7/T8, added 2026-12-01): 1 ts/yr, epsilon 0.002, all other
+task_id 71/72 (runs T4/T6, added 2026-12-01): 1 ts/yr, epsilon 0.002, all other
 columns as 67 (solver_threads 2, max_iterations 6000, no numeric_focus).
   71 = 67 with tolerance_explore 0.01 -> 0.1, i.e. 56 at epsilon 0.002 (the 1-ts
        counterpart of 65).
@@ -296,16 +296,16 @@ max_iterations 6000 (~10 d at that rate) stays under the 14-day #SBATCH default
 72 should need fewer iterations. Same resource profile as 56/57:
   sbatch --array=71-72 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh
 
-task_id 73-75 (runs T9-T11, added 2026-12-02): test runs for the convergence
+task_id 73-75 (runs T7-T8, added 2026-12-02): test runs for the convergence
 effects in thesis Fig. A7/A8, so these effects can be shown with T runs instead of
 the old V/Z calibration runs. All are 56 (T2: 1 ts/yr, tolerance 0.1, epsilon 0.01)
 with one change each, and max_iterations 6000 so that only the CI rule stops them:
-  73 = T9:  axes_config config_mga_axes_ind_heating_thesis_ev.yaml -- adds the
+  73 = T7:  axes_config config_mga_axes_ind_heating_thesis_ev.yaml -- adds the
             passenger road electrification share (BEV / (BEV + ICE petrol + ICE
             diesel)) in 2034/2050 -> 9 axes incl. cost.
-  74 = T10: axes_config config_mga_axes_ind_heating_thesis_ev_3years.yaml -- as 73
+  74 = T11: axes_config config_mga_axes_ind_heating_thesis_ev_3years.yaml -- as 73
             with the snapshot years 2034/2042/2050 -> 13 axes incl. cost.
-  75 = T11: batch_size = n_workers = 4 (vs 16), same axes as 56.
+  75 = T8: batch_size = n_workers = 4 (vs 16), same axes as 56.
 Runtime (56 needed 212 evaluations / 27 min): more axes need many more
 evaluations. The old Z runs took 6,185 evaluations / 13 h with 13 axes, at the looser
 tol 0.15. Estimates: 75 about 1-3 h, 73 about 2-8 h, 74 about 10 h to 2 days.
@@ -495,3 +495,7 @@ omits the factor dy, so at dy=2 the unbounded diffusion allowance is effectively
 halved (no effect at dy=1). Results at dy > 1 (e.g. v9 and the 2a v10 runs) are
 therefore slightly more diffusion-constrained than intended. Left unfixed on purpose.
 ```
+
+Run IDs renumbered 2026-12-03 (grouped by setting, thesis Fig. A7-A9): T1-T3 unchanged,
+old T7 -> T4, T4 -> T5, T8 -> T6, T9 -> T7, T11 -> T8, T5 -> T9, T6 -> T10, T10 -> T11.
+All IDs above already use the new numbering.

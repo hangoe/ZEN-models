@@ -2076,7 +2076,7 @@ z
       </g>
      </g>
      <g id="text_15">
-      <!-- T9: 9 axes (+ EV share) -->
+      <!-- T7: 9 axes (+ EV share) -->
       <g transform="translate(7.2 102.071587) scale(0.065 -0.065)">
        <defs>
         <path id="Cmr10-2b" d="M 481 1472 
@@ -2210,7 +2210,7 @@ z
 " transform="scale(0.015625)"/>
        </defs>
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-39" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-37" transform="translate(72.216797 0)"/>
        <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
        <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
        <use xlink:href="#Cmr10-39" transform="translate(183.203125 0)"/>
@@ -3487,10 +3487,10 @@ z
       </g>
      </g>
      <g id="text_28">
-      <!-- T4: slack 0.2% -->
+      <!-- T5: slack 0.2% -->
       <g transform="translate(35.667969 156.670279) scale(0.065 -0.065)">
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-34" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-35" transform="translate(72.216797 0)"/>
        <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
        <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
        <use xlink:href="#Cmr10-73" transform="translate(183.203125 0)"/>
@@ -4470,10 +4470,10 @@ L 140.091675 183.917989
       </g>
      </g>
      <g id="text_41">
-      <!-- T7: slack 0.2% -->
+      <!-- T4: slack 0.2% -->
       <g transform="translate(35.667969 211.451276) scale(0.065 -0.065)">
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-37" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-34" transform="translate(72.216797 0)"/>
        <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
        <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
        <use xlink:href="#Cmr10-73" transform="translate(183.203125 0)"/>
@@ -5418,7 +5418,7 @@ L 140.091675 238.698986
       </g>
      </g>
      <g id="text_53">
-      <!-- T4: own bounds -->
+      <!-- T5: own bounds -->
       <g transform="translate(31.504922 249.380211) scale(0.065 -0.065)">
        <defs>
         <path id="Cmr10-77" d="M 1416 0 
@@ -5464,7 +5464,7 @@ z
 " transform="scale(0.015625)"/>
        </defs>
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-34" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-35" transform="translate(72.216797 0)"/>
        <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
        <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
        <use xlink:href="#Cmr10-6f" transform="translate(183.203125 0)"/>
@@ -5487,10 +5487,10 @@ z
       </g>
      </g>
      <g id="text_54">
-      <!-- T8: bounds of T3 -->
+      <!-- T6: bounds of T3 -->
       <g transform="translate(27.715625 266.232272) scale(0.065 -0.065)">
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-38" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-36" transform="translate(72.216797 0)"/>
        <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
        <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
        <use xlink:href="#Cmr10-62" transform="translate(183.203125 0)"/>
@@ -6469,20 +6469,19 @@ L 140.091675 293.479982
       </g>
      </g>
      <g id="text_67">
-      <!-- T11: batch 4 -->
-      <g transform="translate(40.927891 321.013269) scale(0.065 -0.065)">
+      <!-- T8: batch 4 -->
+      <g transform="translate(44.177891 321.013269) scale(0.065 -0.065)">
        <use xlink:href="#Cmr10-54"/>
-       <use xlink:href="#Cmr10-31" transform="translate(72.216797 0)"/>
-       <use xlink:href="#Cmr10-31" transform="translate(122.216797 0)"/>
-       <use xlink:href="#Cmr10-3a" transform="translate(172.216797 0)"/>
-       <use xlink:href="#Cmr10-20" transform="translate(199.902344 0)"/>
-       <use xlink:href="#Cmr10-62" transform="translate(233.203125 0)"/>
-       <use xlink:href="#Cmr10-61" transform="translate(288.720703 0)"/>
-       <use xlink:href="#Cmr10-74" transform="translate(338.720703 0)"/>
-       <use xlink:href="#Cmr10-63" transform="translate(377.539062 0)"/>
-       <use xlink:href="#Cmr10-68" transform="translate(421.923828 0)"/>
-       <use xlink:href="#Cmr10-20" transform="translate(477.441406 0)"/>
-       <use xlink:href="#Cmr10-34" transform="translate(510.742188 0)"/>
+       <use xlink:href="#Cmr10-38" transform="translate(72.216797 0)"/>
+       <use xlink:href="#Cmr10-3a" transform="translate(122.216797 0)"/>
+       <use xlink:href="#Cmr10-20" transform="translate(149.902344 0)"/>
+       <use xlink:href="#Cmr10-62" transform="translate(183.203125 0)"/>
+       <use xlink:href="#Cmr10-61" transform="translate(238.720703 0)"/>
+       <use xlink:href="#Cmr10-74" transform="translate(288.720703 0)"/>
+       <use xlink:href="#Cmr10-63" transform="translate(327.539062 0)"/>
+       <use xlink:href="#Cmr10-68" transform="translate(371.923828 0)"/>
+       <use xlink:href="#Cmr10-20" transform="translate(427.441406 0)"/>
+       <use xlink:href="#Cmr10-34" transform="translate(460.742188 0)"/>
       </g>
      </g>
     </g>

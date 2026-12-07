@@ -28,6 +28,7 @@ from ..style import (
     ETH_RED,
     REPORT_WIDTH,
     eth_tint,
+    larger_fonts,
     panel_title,
     report_legend,
     save_figure,
@@ -61,6 +62,7 @@ NO_FLEX_LINE = {"color": "black", "linestyle": (0, (4, 2)), "linewidth": 1.2}
 PANEL_HEIGHT = 2.1  # in
 SLIDE_FIG_SIZE = (12.0, 5.6)  # in, 2x2 flex figures for a 16:9 slide
 LEGEND_SIZE = 7.5
+SLIDE_FONT_DELTA = 4  # pt, larger fonts of the single-column slide figure
 TYPICAL_WEEK_START = "07-18"   # summer week of the week figures (strong day/night rhythm)
 
 
@@ -214,7 +216,8 @@ def vre_and_industry_electricity_flex(no_flex_run: Run, flex_run: Run, name: str
 
 def vre_seasonal_and_week(run: Run, name: str) -> None:
     """(a) weekly-average wind and solar generation over the last year (as in
-    the flex figure), with the week of (b) shaded; (b) that week hourly."""
+    the flex figure), with the week of (b) shaded; (b) that week hourly. Slide figure:
+    REPORT_WIDTH wide, fonts SLIDE_FONT_DELTA pt larger, legend in one row on top."""
     years = get_available_years(run.results)
     year = years[-1]
     hourly = _hourly(run.results, "flow_conversion_output", list(VRE_TECHS), len(years) - 1, "electricity")
@@ -223,27 +226,36 @@ def vre_seasonal_and_week(run: Run, name: str) -> None:
     weekly = hourly.resample("7D", origin="start").mean()
     start = pd.Timestamp(f"{year}-{TYPICAL_WEEK_START}")
     week = hourly.loc[start:start + pd.Timedelta(hours=167)]
+    title_size = 9.5 + SLIDE_FONT_DELTA
 
-    fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 2 * PANEL_HEIGHT + 0.5))
-    _stack(ax_a, weekly, VRE_TECHS, DISPLAY_NAMES)
-    ax_a.axvspan(start, start + pd.Timedelta(days=7), color="black", alpha=0.12, linewidth=0)
-    ax_a.annotate("(b)", xy=(start + pd.Timedelta(days=3.5), ax_a.get_ylim()[1]), ha="center", va="bottom",
-                  fontsize=8, annotation_clip=False)
-    ax_a.set_xlim(pd.Timestamp(f"{year}-01-01"), pd.Timestamp(f"{year}-12-31"))
-    ax_a.xaxis.set_major_locator(mdates.MonthLocator())
-    ax_a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-    panel_title(ax_a, f"(a) Seasonal pattern: weekly average, {year}")
+    with larger_fonts(SLIDE_FONT_DELTA):
+        fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 2 * PANEL_HEIGHT + 1.6))
+        _stack(ax_a, weekly, VRE_TECHS, DISPLAY_NAMES)
+        ax_a.axvspan(start, start + pd.Timedelta(days=7), color="black", alpha=0.12, linewidth=0)
+        ax_a.set_ylim(bottom=0)
+        ax_a.annotate("(b)", xy=(start + pd.Timedelta(days=3.5), ax_a.get_ylim()[1]), ha="center", va="bottom",
+                      annotation_clip=False)
+        ax_a.set_xlim(pd.Timestamp(f"{year}-01-01"), pd.Timestamp(f"{year}-12-31"))
+        ax_a.xaxis.set_major_locator(mdates.MonthLocator(bymonth=range(1, 13, 2)))
+        ax_a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+        panel_title(ax_a, f"(a) Weekly average, {year}", fontsize=title_size)
 
-    _stack(ax_b, week, VRE_TECHS, DISPLAY_NAMES)
-    ax_b.set_xlim(week.index[0], week.index[-1] + pd.Timedelta(hours=1))
-    ax_b.xaxis.set_major_locator(mdates.DayLocator())
-    ax_b.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
-    panel_title(ax_b, f"(b) Typical summer week: hourly, {start:%d} – {start + pd.Timedelta(days=6):%d %b} {year}")
+        _stack(ax_b, week, VRE_TECHS, DISPLAY_NAMES)
+        ax_b.set_xlim(week.index[0], week.index[-1] + pd.Timedelta(hours=1))
+        ax_b.xaxis.set_major_locator(mdates.DayLocator())
+        ax_b.xaxis.set_major_formatter(plt.NullFormatter())   # no dates: days are visible from the pattern
+        ax_b.set_xlabel("Day")
+        ax_b.set_xticks([start + pd.Timedelta(days=d, hours=12) for d in range(7)], minor=True)
+        ax_b.set_xticklabels([str(d + 1) for d in range(7)], minor=True)
+        ax_b.tick_params(axis="x", which="minor", length=0)
+        panel_title(ax_b, "(b) Typical summer week, hourly", fontsize=title_size)
 
-    for ax in (ax_a, ax_b):
-        ax.set_ylim(bottom=0)
-        ax.set_ylabel("Generation (GW)")
-    fig.align_ylabels([ax_a, ax_b])
-    fig.tight_layout(h_pad=1.5)
-    legend = _legend(ax_a, len(weekly.columns))
-    save_figure(fig, name, extra_artists=[legend])
+        for ax in (ax_a, ax_b):
+            ax.set_ylim(bottom=0)
+            ax.set_ylabel("Generation (GW)")
+        fig.align_ylabels([ax_a, ax_b])
+        h, lab = ax_a.get_legend_handles_labels()
+        legend = fig.legend(h[::-1], lab[::-1], loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=len(h),
+                            frameon=False, handlelength=1.2, handleheight=0.9, columnspacing=1.2)
+        fig.tight_layout(h_pad=1.2, rect=(0, 0, 1, 0.94))
+        save_figure(fig, name, extra_artists=[legend])

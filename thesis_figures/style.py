@@ -205,9 +205,17 @@ def save_figure(fig: Figure, name: str, extra_artists=None, dpi: float | None = 
 
 # ── Plotting helpers ────────────────────────────────────────────────────────
 
-def panel_title(ax: plt.Axes, text: str) -> None:
+def panel_title(ax: plt.Axes, text: str, fontsize: float = 9.5) -> None:
     """Short left-aligned panel header, "(a) ...", instead of a figure title."""
-    ax.set_title(text, loc="left", fontsize=9.5, fontweight="bold", pad=5)
+    ax.set_title(text, loc="left", fontsize=fontsize, fontweight="bold", pad=5)
+
+
+def larger_fonts(delta: float):
+    """rc_context with all REPORT_RC font sizes increased by `delta` pt (slide figures
+    that are shown at REPORT_WIDTH but must be readable from a distance)."""
+    keys = ("font.size", "axes.labelsize", "axes.titlesize", "xtick.labelsize", "ytick.labelsize",
+            "legend.fontsize")
+    return plt.rc_context({k: REPORT_RC[k] + delta for k in keys})
 
 
 def report_legend(ax_or_fig, handles, labels=None, **kw):
