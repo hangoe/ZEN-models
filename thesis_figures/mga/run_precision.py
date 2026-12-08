@@ -35,7 +35,7 @@ from .polytope import (
 from .run_tests import RUN_COLOR, RUN_NOTE
 
 CUT_PERCENT = 0.01  # % above C*
-RUN_ORDER = ["T2", "T3", "T4", "T5", "T6", "T7", "T8", "T11", "T1"]  # clockwise within a spoke
+RUN_ORDER = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T11"]  # clockwise within a spoke
 SPOKES = [(m, y) for m in METRICS for y in YEARS]
 STEP = 2 * np.pi / len(SPOKES)
 THETA = {spoke: i * STEP for i, spoke in enumerate(SPOKES)}

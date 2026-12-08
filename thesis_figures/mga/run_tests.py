@@ -164,11 +164,12 @@ def _convergence_panel(ax, title: str, present: list[str], loaded: dict, overvie
     for run_id in present:
         data = loaded[run_id]
         h = data["history"]
-        ax.plot(h["n_queries"], h["ci_lower"], color=RUN_COLOR[run_id], lw=1.2)
+        z = 3 if run_id == "T2" else 2  # T2 (the reference) on top, so it stays visible where curves coincide
+        ax.plot(h["n_queries"], h["ci_lower"], color=RUN_COLOR[run_id], lw=1.2, zorder=z)
         ax.axhline(float(data["poly"].convergence_threshold), color=GREY, ls="--", lw=0.6)
         if ax_r is not None:
             if h["implied"].notna().any():
-                ax_r.plot(h["n_queries"], h["implied"], color=RUN_COLOR[run_id], lw=1.0, ls="--")
+                ax_r.plot(h["n_queries"], h["implied"], color=RUN_COLOR[run_id], lw=1.0, ls="--", zorder=z)
             ax_r.axhline(float(data["poly"].run["tolerance_explore"]), color=GREY, ls=":", lw=0.6)
     ax.set_ylim(-0.03, 1.03)
     ax.grid(alpha=0.3, lw=0.5)
@@ -185,7 +186,7 @@ def _convergence_panel(ax, title: str, present: list[str], loaded: dict, overvie
 def convergence(name: str) -> None:
     """(a) all T runs, (b)-(h) one effect each; one legend with all runs between rows 2 and 3."""
     loaded = load_all()
-    all_t = [run_id for run_id in RUN_COLOR if run_id in loaded]
+    all_t = sorted((run_id for run_id in RUN_COLOR if run_id in loaded), key=lambda r: int(r[1:]))  # T1, T2, ...
     panels = [("(a) All test runs", all_t, True)]
     for idx, (tag, title, members) in enumerate(EFFECTS):
         present = [k for k, _ in present_members(tag, members, loaded)]
@@ -193,8 +194,9 @@ def convergence(name: str) -> None:
         panels.append((f"({chr(98 + idx)}) {title}", present if len(present) >= 2 else [], False, missing))
     n_panel_rows = -(-len(panels) // 2)
     legend_h = 0.75
-    fig = plt.figure(figsize=(REPORT_WIDTH, 2.2 * n_panel_rows + legend_h))
-    grid = fig.add_gridspec(n_panel_rows + 1, 2, height_ratios=[1, 1, legend_h / 2.2] + [1] * (n_panel_rows - 2))
+    row_h = 1.75  # figure + caption must fit on one page (text height 703 pt)
+    fig = plt.figure(figsize=(REPORT_WIDTH, row_h * n_panel_rows + legend_h))
+    grid = fig.add_gridspec(n_panel_rows + 1, 2, height_ratios=[1, 1, legend_h / row_h] + [1] * (n_panel_rows - 2))
     slots = [(r, c) for r in (0, 1) for c in (0, 1)] + [(r, c) for r in range(3, n_panel_rows + 1) for c in (0, 1)]
     for i, panel in enumerate(panels):
         title, present, overview = panel[:3]
