@@ -6,8 +6,8 @@ outer approximation, and per axis an offset and scale (scaled axes run from 0 to
 range of an axis under additional limits is the minimum and maximum of that axis over the
 inner or the outer approximation, each a small LP.
 
-Runs (runs/mga_runs.csv): T1 is the main run (5 representative time steps per year,
-tolerance 0.1), T2 and T3 are test runs with 1 time step per year and tolerance 0.1 / 0.01,
+Runs (runs/mga_runs.csv): T0 is the main run (5 representative time steps per year,
+tolerance 0.1, cost slack 0.2 %), T1 repeats it with a cost slack of 1 %, T2 and T3 are test runs with 1 time step per year and tolerance 0.1 / 0.01,
 T5 repeats T3 with a cost slack of 0.2 % instead of 1 %, T4 repeats T2 with a cost slack of
 0.2 %, and T6 repeats T5 with the axis normalisation (min-max bounds) taken from T3.
 T7 / T11 repeat T2 with the EV share as extra axes (9 axes) and a third year (13 axes),
@@ -25,6 +25,8 @@ from ..paths import DATASETS_DIR, MGA_RESULTS_DIR
 
 MODEL = "zen_europe_no_flex_no_diffusion_export0"
 RUN_FOLDERS = {
+    "T0": f"{MODEL}_2022_8a_4a_interval_5ts_MGA_IND_HEATING_THESIS"
+          "_batch_bbofast_minmax_batch16_tol01_eps0002_FREEZE2022_ci095_ns4000",
     "T1": f"{MODEL}_2022_8a_4a_interval_5ts_MGA_IND_HEATING_THESIS"
           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
     "T2": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
@@ -44,7 +46,7 @@ RUN_FOLDERS = {
     "T8": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
            "_batch_bbofast_minmax_batch4_tol01_eps001_FREEZE2022_ci095_ns4000",
 }
-RUN_TOLERANCE = {"T1": "0.1", "T2": "0.1", "T3": "0.01", "T5": "0.01", "T4": "0.1", "T6": "0.01",
+RUN_TOLERANCE = {"T0": "0.1", "T1": "0.1", "T2": "0.1", "T3": "0.01", "T5": "0.01", "T4": "0.1", "T6": "0.01",
                  "T7": "0.1", "T11": "0.1", "T8": "0.1"}
 
 
@@ -64,6 +66,10 @@ LIMITED_UNIT = {"heat": "%", "ccs": "%", "biomass": "TWh"}
 # LIMIT_BAND of the axis's range.
 LIMIT_BAND = 0.01
 AXIS_LIMITS = {"A": (1 - LIMIT_BAND, 1.0), "B": (0.0, LIMIT_BAND)}
+# Fig. A6 limits CCS and biomass in the final year only (in both years, CCS at its minimum is
+# not reachable within the 0.2 % slack of T0, and biomass at its minimum leaves no hull).
+LATE_ONLY = (2050,)
+LATE_ONLY_METRICS = ("ccs", "biomass")
 # Cost limits: fraction of the cost slack that is kept.
 COST_LIMITS = {"20": 0.2, "10": 0.1, "5": 0.05, "1": 0.01}
 
@@ -165,13 +171,13 @@ def _ranges(poly, axis_idx, floors, ceilings) -> dict:
             for name, bound in (("inner", inner_bound), ("outer", outer_bound))}
 
 
-def axis_limit_ranges(poly, axis_idx, limited: str, band) -> dict:
-    """{"inner"/"outer": ranges} with `limited` in `band` (scaled) in both years; band None =
-    no limit. A limit at the axis's own min or max adds no constraint."""
+def axis_limit_ranges(poly, axis_idx, limited: str, band, years=YEARS) -> dict:
+    """{"inner"/"outer": ranges} with `limited` in `band` (scaled) in `years` (default both);
+    band None = no limit. A limit at the axis's own min or max adds no constraint."""
     floors, ceilings = [], []
     if band is not None:
         low, high = band
-        for year in YEARS:
+        for year in years:
             k = axis_idx[f"{AXIS_PREFIX[limited]}_{year}"]
             if low > 0:
                 floors.append((k, low))
@@ -198,7 +204,9 @@ def physical_band(poly, axis_idx, limited: str, year: int, band: tuple[float, fl
 class MgaRun:
     """One MGA run: its polytope and the ranges of all limit scenarios (solved on creation).
 
-    Scenarios: "free" (no limit), (metric, "A"/"B") and ("cost", key of COST_LIMITS)."""
+    Scenarios: "free" (no limit), (metric, "A"/"B") limited in both years,
+    (metric, "A"/"B", LATE_ONLY) limited in 2050 only (CCS and biomass) and
+    ("cost", key of COST_LIMITS)."""
     run_id: str
     poly: object = field(init=False)
     idx: dict = field(init=False)
@@ -212,5 +220,7 @@ class MgaRun:
         for key, band in AXIS_LIMITS.items():
             for limited in METRICS:
                 self.results[limited, key] = axis_limit_ranges(p, idx, limited, band)
+            for limited in LATE_ONLY_METRICS:
+                self.results[limited, key, LATE_ONLY] = axis_limit_ranges(p, idx, limited, band, LATE_ONLY)
         for key, fraction in COST_LIMITS.items():
             self.results["cost", key] = cost_limit_ranges(p, idx, fraction)

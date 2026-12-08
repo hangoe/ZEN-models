@@ -271,9 +271,10 @@ cleanup and restored 2026-11-27; it is T10 in runs/mga_runs.csv. Job 22390122_64
 ended NODE_FAIL after 1 d 21 h 44 min (Euler node failure, no Python traceback;
 .err just stops mid-run after the usual linopy warnings and "The optimization
 is suboptimal" lines).
-TODO: once run 65 is done, fill in job_id/status in runs/mga_runs.csv and add
-T9 to the figures (EFFECTS in thesis_figures/mga/run_tests.py, e.g. a
-T1-vs-T9 cost-slack pair, and the polytope/radar figures as needed).
+DONE 2026-12-08: run 65 completed (converged after 33 iterations, 393 evaluations,
+249 h of solve rounds) and became the thesis main run, renamed T9 -> T0. It replaces T1
+in Fig. 7 / A6, joins A07-A09 (new A07/A08 effect "Cost slack (5 ts)": T1 vs T0), and
+A10 compares T1 vs T0.
 
 task_id 71/72 (runs T4/T6, added 2026-12-01): 1 ts/yr, epsilon 0.002, all other
 columns as 67 (solver_threads 2, max_iterations 6000, no numeric_focus).
@@ -499,3 +500,5 @@ therefore slightly more diffusion-constrained than intended. Left unfixed on pur
 Run IDs renumbered 2026-12-03 (grouped by setting, thesis Fig. A7-A9): T1-T3 unchanged,
 old T7 -> T4, T4 -> T5, T8 -> T6, T9 -> T7, T11 -> T8, T5 -> T9, T6 -> T10, T10 -> T11.
 All IDs above already use the new numbering.
+
+Run ID change 2026-12-08: T9 (run 65) -> T0, the thesis main run.

@@ -6,12 +6,12 @@ ZEN-Europe, T = runs with ZEN-Europe as used in the thesis. The figures show T r
 grouped by the one setting that differs (EFFECTS); a paired effect is drawn only when both
 runs exist. The tables keep all runs.
 
-  convergence   (a) all T runs (CI lines only, log x axis), (b)-(h) one panel per effect:
+  convergence   (a) all T runs (CI lines only, log x axis), (b)-(i) one panel per effect:
                 95 % CI lower bound of the share of well-explored directions (solid, left
                 axis) and implied tolerance (dashed, right log axis) over the number of
                 evaluations. The implied tolerance is the smallest tolerance_explore the
                 sampled directions would already meet. One legend with all runs and the
-                line styles between rows 2 and 3, no legends in the panels.
+                line styles below the panels, no legends in the panels.
   effort        one row per effect: evaluations until stop, median solve time per batch
                 round, elapsed job time, peak memory and CPU efficiency (from sacct,
                 slurm_usage.json; hatched time bar = sum of the solve rounds only, a lower
@@ -76,7 +76,9 @@ EFFECTS: list[tuple[str, str, list[tuple[str, str]]]] = [
      [("T3", "slack 1%"), ("T5", "slack 0.2%")]),
     ("cost_slack_tol01", "Cost slack (tol 0.1)",
      [("T2", "slack 1%"), ("T4", "slack 0.2%")]),
-    ("normalisation", "Normalisation (tol 0.01, slack 0.2%)",
+    ("cost_slack_5ts", "Cost slack (5 ts per year)",
+     [("T1", "slack 1%"), ("T0", "slack 0.2%")]),
+    ("normalisation", "Normalisation",
      [("T5", "own bounds"), ("T6", "bounds of T3")]),
     ("batch", "Batch size",
      [("T2", "batch 16"), ("T8", "batch 4")]),
@@ -85,17 +87,17 @@ EFFECTS: list[tuple[str, str, list[tuple[str, str]]]] = [
 ]
 PAIRED_EFFECTS = {tag for tag, _, members in EFFECTS if len(members) == 2}
 
-# One colour per run, the same in every figure. T2 (the reference in most panels) near
-# black, the others one ETH colour each.
-NEAR_BLACK = "#1F1F1F"
+# One colour per run, the same in every figure. T0 (the main run) black, T2 (the reference
+# in most panels) a light shade of T4's red (T4 = T2 with slack 0.2 %), the others one ETH
+# colour each.
 RUN_COLOR: dict[str, str] = {
-    "T2": NEAR_BLACK, "T3": ETH_BLUE, "T5": ETH_PETROL, "T4": ETH_RED, "T6": ETH_BRONZE,
+    "T0": "#000000", "T2": eth_tint(ETH_RED, 0.45), "T3": ETH_BLUE, "T5": ETH_PETROL, "T4": ETH_RED, "T6": ETH_BRONZE,
     "T1": ETH_GREY, "T7": ETH_GREEN, "T11": eth_tint(ETH_GREEN, 0.45), "T8": ETH_PURPLE,
 }
 assert len(set(RUN_COLOR.values())) == len(RUN_COLOR), "run colours must be unique"
 
 # What sets a run apart from the T2/T3/T5 family (legends of Fig. A7 and the radars).
-RUN_NOTE = {"T1": "5 ts per year", "T6": "T3's normalisation", "T7": "9 axes incl. EV share",
+RUN_NOTE = {"T0": "5 ts per year, main run", "T1": "5 ts per year", "T6": "T3's normalisation", "T7": "9 axes incl. EV share",
             "T11": "13 axes incl. EV, 3 years", "T8": "batch 4"}
 
 
@@ -164,7 +166,7 @@ def _convergence_panel(ax, title: str, present: list[str], loaded: dict, overvie
     for run_id in present:
         data = loaded[run_id]
         h = data["history"]
-        z = 3 if run_id == "T2" else 2  # T2 (the reference) on top, so it stays visible where curves coincide
+        z = 4 if run_id == "T0" else 3 if run_id == "T2" else 2  # main run, then T2 (the reference) on top
         ax.plot(h["n_queries"], h["ci_lower"], color=RUN_COLOR[run_id], lw=1.2, zorder=z)
         ax.axhline(float(data["poly"].convergence_threshold), color=GREY, ls="--", lw=0.6)
         if ax_r is not None:
@@ -184,7 +186,7 @@ def _convergence_panel(ax, title: str, present: list[str], loaded: dict, overvie
 
 
 def convergence(name: str) -> None:
-    """(a) all T runs, (b)-(h) one effect each; one legend with all runs between rows 2 and 3."""
+    """(a) all T runs, (b)-(i) one effect each; one legend with all runs below the panels (3 panels per row)."""
     loaded = load_all()
     all_t = sorted((run_id for run_id in RUN_COLOR if run_id in loaded), key=lambda r: int(r[1:]))  # T1, T2, ...
     panels = [("(a) All test runs", all_t, True)]
@@ -192,28 +194,37 @@ def convergence(name: str) -> None:
         present = [k for k, _ in present_members(tag, members, loaded)]
         missing = [k for k, _ in members if k not in loaded]
         panels.append((f"({chr(98 + idx)}) {title}", present if len(present) >= 2 else [], False, missing))
-    n_panel_rows = -(-len(panels) // 2)
+    n_cols = 3
+    n_panel_rows = -(-len(panels) // n_cols)
     legend_h = 0.75
     row_h = 1.75  # figure + caption must fit on one page (text height 703 pt)
     fig = plt.figure(figsize=(REPORT_WIDTH, row_h * n_panel_rows + legend_h))
-    grid = fig.add_gridspec(n_panel_rows + 1, 2, height_ratios=[1, 1, legend_h / row_h] + [1] * (n_panel_rows - 2))
-    slots = [(r, c) for r in (0, 1) for c in (0, 1)] + [(r, c) for r in range(3, n_panel_rows + 1) for c in (0, 1)]
+    grid = fig.add_gridspec(n_panel_rows + 1, n_cols, height_ratios=[1] * n_panel_rows + [legend_h / row_h])
+    slots = [(r, c) for r in range(n_panel_rows) for c in range(n_cols)]  # legend in the last grid row
     for i, panel in enumerate(panels):
         title, present, overview = panel[:3]
         ax = fig.add_subplot(grid[slots[i]])
         ax_r = _convergence_panel(ax, title, present, loaded, overview)
+        ax.title.set_fontsize(8)
+        ax.tick_params(labelsize=6.5)
         if not present:
-            ax.text(0.5, 0.5, f"{', '.join(panel[3])} not available yet", transform=ax.transAxes,
-                    ha="center", va="center", color=GREY)
+            ax.text(0.5, 0.5, f"{', '.join(panel[3])}\nnot available yet", transform=ax.transAxes,
+                    ha="center", va="center", color=GREY, fontsize=7)
             ax.set_xticks([])
-        left = slots[i][1] == 0
-        ax.set_ylabel("well-explored directions" if left else "", fontsize=8)
+        left, right = slots[i][1] == 0, slots[i][1] == n_cols - 1
+        ax.set_ylabel("well-explored directions" if left else "", fontsize=7.5)
+        if not left and not overview:  # same left scale in every panel: values in the first column only
+            ax.set_yticklabels([])
         if ax_r is not None:
-            ax_r.set_ylabel("" if left else "implied tolerance", fontsize=8)
+            ax_r.tick_params(labelsize=6.5)
+            ax_r.set_ylabel("implied tolerance" if right else "", fontsize=7.5)
+            if not right:  # same right scale in every panel: values in the last column only
+                ax_r.set_yticklabels([], minor=True)
+                ax_r.set_yticklabels([])
     for slot in slots[len(panels):]:
         fig.add_subplot(grid[slot]).axis("off")
 
-    legend_ax = fig.add_subplot(grid[2, :])
+    legend_ax = fig.add_subplot(grid[n_panel_rows, :])
     legend_ax.axis("off")
     run_handles = [plt.Line2D([0], [0], color=RUN_COLOR[k], lw=2.0, label=run_text(k)) for k in all_t]
     style_handles = [
@@ -222,9 +233,9 @@ def convergence(name: str) -> None:
         plt.Line2D([0], [0], color=GREY, lw=0.6, ls="--", label="convergence target"),
         plt.Line2D([0], [0], color=GREY, lw=0.6, ls=":", label="tolerance_explore of the run"),
     ]
-    legend_ax.legend(handles=run_handles + style_handles, loc="center", bbox_to_anchor=(0.5, 0.2), ncol=2, fontsize=6.8, frameon=False,
+    legend_ax.legend(handles=run_handles + style_handles, loc="center", bbox_to_anchor=(0.5, 0.3), ncol=2, fontsize=6.8, frameon=False,
                      handlelength=1.8, columnspacing=1.5, labelspacing=0.3)
-    fig.tight_layout(h_pad=0.6, w_pad=0.6)
+    fig.tight_layout(h_pad=0.6, w_pad=0.4)
     save_figure(fig, name, dpi=200)
 
 

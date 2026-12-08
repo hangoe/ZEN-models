@@ -88,8 +88,6 @@ THESIS_FIGURES: dict[str, Figure] = {
         "A9", run_precision.precision_radar),
     "figA10_mga_pairwise_hulls_cost_slack_vs_test_run": Figure(
         "A10", pairwise.pairwise_hulls),
-    "fig_placeholder": Figure(  # T5 alone in the Fig. 7 layout; placeholder, number not decided
-        "placeholder", lambda name: limit_radar.main_run_radar(name, run_id="T5")),
 }
 
 # In slide order. build(name) draws and saves the figure.

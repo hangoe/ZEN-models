@@ -4,7 +4,8 @@ corner plot as in Steen 2026).
 Axes: heat electrification, CO2 storage utilisation and imported biomass in 2034 / 2050, and
 the total cost in % above C*. Each panel shows the 2D convex hull of the reference run's
 designs (filled light) and of the comparison run's (filled dark, with its designs as points);
-the number is the comparison run's hull area relative to the reference run's.
+the number is the comparison run's hull area relative to the reference run's. Default: main
+run T0 (cost slack 0.2 %) against T1 (same settings, cost slack 1 %).
 
 Earlier version: scripts/plot_mga_run_comparison.py (fig72_*_pairwise_hulls), removed in
 commit 9390c9c0.
@@ -84,8 +85,8 @@ def hull_outline(points: np.ndarray) -> tuple[np.ndarray, float]:
     return points[np.append(hull.vertices, hull.vertices[0])], hull.volume
 
 
-def pairwise_hulls(name: str, reference: str = "T3", compare: str = "T5",
-                   labels: tuple[str, str] = ("Test run 2 (cost slack 1%)", "Cost slack 0.2%")) -> None:
+def pairwise_hulls(name: str, reference: str = "T1", compare: str = "T0",
+                   labels: tuple[str, str] = ("T1, cost slack 1%", "T0 (main run), cost slack 0.2%")) -> None:
     ref, comp = (display_values(load_run_polytope(r)) for r in (reference, compare))
     fig, panels = corner_grid()
     for ax, i, j in panels:
@@ -105,7 +106,7 @@ def pairwise_hulls(name: str, reference: str = "T3", compare: str = "T5",
         Patch(facecolor=REFERENCE_FILL, edgecolor=ETH_GREY, linewidth=0.5, label=f"{labels[0]}, hull"),
         Patch(facecolor=eth_tint(COMPARE_COLOR, 0.25), edgecolor=COMPARE_COLOR, linewidth=0.6,
               label=f"{labels[1]}, hull and designs"),
-        Line2D([], [], color="none", label=f"$\\times$ = hull area relative to\n{labels[0].lower()}"),
+        Line2D([], [], color="none", label=f"$\\times$ = hull area relative to\n{labels[0]}"),
     ]
     fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.97, 0.95), fontsize=7.5, frameon=False)
     save_figure(fig, name, dpi=300)

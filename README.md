@@ -67,18 +67,17 @@ deterministic, so a regenerated figure is byte-identical if nothing changed.
 | Fig. 4 | `fig04_capacity_and_storage_legacy_vs_no_flex` | Power capacity and storage discharge | Legacy, No-Flex |
 | Fig. 5 | `fig05_heat_supply_no_flex` | Industrial heat supply by technology | No-Flex |
 | Fig. 6 | `fig06_flexibility_matrix` | Flexibility x temperature levels | No-Flex, ZEN-Europe, both single temp. |
-| Fig. 7 | `fig07_mga_limit_radar` | Near-optimal ranges under limits | MGA T1 |
+| Fig. 7 | `fig07_mga_limit_radar` | Near-optimal ranges under limits | MGA T0 |
 | Fig. A1 | `figA01_emissions_by_source_and_carbon_budget` | Emissions by source, cumulative emissions vs. budget | Legacy, No-Flex |
 | Fig. A2 | `figA02_heat_supply_zen_europe` | Industrial heat supply by technology | ZEN-Europe |
 | Fig. A3 | `figA03_flexibility_scenarios_table` | Flexibility scenarios vs. ZEN-Europe | five flexibility scenarios |
 | Fig. A4 | `figA04_dsm_discharge_by_product` | DSM discharge by product | ZEN-Europe, No-TES-DSM-Pess |
 | Fig. A5 | `figA05_flexibility_matrix_time_steps` | Flexibility x time steps per year | No-Flex, ZEN-Europe, 10 and 20 ts |
-| Fig. A6 | `figA06_mga_limit_radar_ccs_biomass` | Near-optimal ranges, limits on carbon flows | MGA T1 |
+| Fig. A6 | `figA06_mga_limit_radar_ccs_biomass` | Near-optimal ranges, limits on carbon flows | MGA T0 |
 | Fig. A7 | `figA07_mga_run_tests_convergence` | Convergence of the MGA test runs, one setting changed per panel | MGA T runs |
 | Fig. A8 | `figA08_mga_run_tests_effort` | Computational effort of the MGA test runs, same panels as A7 | MGA T runs |
 | Fig. A9 | `figA09_mga_limit_radar_precision_all_runs` | Hull and outer ranges of all T runs at cost ≤ +0.01 % (precision) | MGA T runs |
-| Fig. A10 | `figA10_mga_pairwise_hulls_cost_slack_vs_test_run` | 2D hulls on every axis pair, cost slack 0.2 % vs 1 % | MGA T4, T3 |
-| – | `fig_placeholder` | As Fig. 7, T4 alone (placeholder, number open) | MGA T4 |
+| Fig. A10 | `figA10_mga_pairwise_hulls_cost_slack_vs_test_run` | 2D hulls on every axis pair, cost slack 0.2 % vs 1 % | MGA T0, T1 |
 
 ### Presentation figures
 
@@ -124,11 +123,13 @@ for the single temperature level); result folders keep the dataset names.
 
 ### MGA runs
 
-`runs/mga_runs.csv` lists every MGA run of the thesis appendix. T1 (task_id 54) is the main run
-(5 time steps per year, tolerance 0.1); T2 (56) and T3 (57) are the test runs with 1 time step
-per year and tolerance 0.1 / 0.01; T4 (67) repeats T3 with a cost slack of 0.2 %; T5 (65,
-pending) repeats T1 with a cost slack of 0.2 % (max_iterations 50); T6 (64, running) is T5 with
-tolerance 0.01. All use the
+`runs/mga_runs.csv` lists every MGA run of the thesis appendix. T0 (task_id 65) is the main run
+(5 time steps per year, tolerance 0.1, cost slack 0.2 %); T1 (54) repeats it with a cost slack of
+1 %. Test runs with 1 time step per year: T2 (56) and T3 (57) with tolerance 0.1 / 0.01 at a cost
+slack of 1 %; T4 (71) and T5 (67) the same at a cost slack of 0.2 %; T6 (72) is T5 normalised on
+T3's bounds; T7 (73) and T11 (74, running) add the EV share as axes (9 axes) and a third year
+(13 axes); T8 (75) uses batch size 4. T10 (64, T0 with tolerance 0.01) failed (node failure) and
+is not used. All use the
 dataset `zen_europe_no_flex_no_diffusion_export0` (no diffusion limit, no exports, capacity
 additions of the axis technologies frozen in 2022 with `prep/freeze_first_year_additions.py`)
 and the axes `configs/mga/config_mga_axes_ind_heating_thesis.yaml`. Z1-Z7 are calibration runs

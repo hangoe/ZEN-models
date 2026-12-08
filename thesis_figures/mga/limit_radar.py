@@ -15,8 +15,9 @@ Each spoke carries two ranges:
 
 Limited spokes carry a coloured arc at their own limit instead (the range is the limit
 itself), at least LIMIT_ARC thick. Main figures: (a) no limit, (b)/(c) heat electrification
-at its maximum / minimum, (d)-(f) cost limited to 10 / 5 / 1 % of the cost slack. Main run
-T1 only, Fig. A6: (a) no limit and legend, (b)-(e) CO2 storage and biomass at max / min.
+at its maximum / minimum, (d)-(f) cost limited to 10 / 5 / 1 % of the cost slack (main run
+T0, slack 0.2 %: +0.02 / +0.01 / +0.002 % above C*). Main run T0 only, Fig. A6 (CCS and
+biomass limited in 2050 only): (a) no limit and legend, (b)-(e) CO2 storage and biomass at max / min.
 """
 
 import matplotlib.pyplot as plt
@@ -28,6 +29,7 @@ from .polytope import (
     AXIS_LIMITS,
     AXIS_PREFIX,
     COST_LIMITS,
+    LATE_ONLY,
     LIMITED_UNIT,
     METRICS,
     YEARS,
@@ -61,7 +63,9 @@ KEY_LIFT = 15  # points: room for the spoke labels above panel (a)
 
 # Panel layouts, row by row ("legend" = the legend in that cell; without, legend below the grid).
 MAIN_LAYOUT = [["free", ("heat", "A"), ("heat", "B")], [("cost", k) for k in ("10", "5", "1")]]
-APPENDIX_LAYOUT = [["free", "legend"], [("ccs", "A"), ("ccs", "B")], [("biomass", "A"), ("biomass", "B")]]
+# Fig. A6: CCS and biomass limited in 2050 only.
+APPENDIX_LAYOUT = [["free", "legend"], [("ccs", "A", LATE_ONLY), ("ccs", "B", LATE_ONLY)],
+                   [("biomass", "A", LATE_ONLY), ("biomass", "B", LATE_ONLY)]]
 
 
 def spoke_color(spoke) -> str:
@@ -92,10 +96,15 @@ class Scale:
         return float(np.clip(r, 0.0, 1.0)) if clip else float(r)
 
 
+def limited_years(scenario) -> tuple:
+    """Years a metric limit applies to: both, or those given as the third element."""
+    return scenario[2] if len(scenario) == 3 else YEARS
+
+
 def limited_spokes(scenario) -> list:
     if scenario == "free":
         return []
-    return ["cost"] if scenario[0] == "cost" else [(scenario[0], y) for y in YEARS]
+    return ["cost"] if scenario[0] == "cost" else [(scenario[0], y) for y in limited_years(scenario)]
 
 
 def style_radar(ax) -> None:
@@ -160,10 +169,10 @@ def draw_radar(ax, run: MgaRun, scenario, scale: Scale) -> None:
                 zorder=7)
 
 
-def limit_subtitle(run: MgaRun, limited: str, band) -> str:
+def limit_subtitle(run: MgaRun, limited: str, band, years=YEARS) -> str:
     unit = LIMITED_UNIT[limited]
     texts = []
-    for year in YEARS:
+    for year in years:
         lo, hi = physical_band(run.poly, run.idx, limited, year, band)
         digits = 1 if round(lo) == round(hi) else 0
         texts.append(f"{lo:,.{digits}f}-{hi:,.{digits}f}")
@@ -173,14 +182,16 @@ def limit_subtitle(run: MgaRun, limited: str, band) -> str:
 def scenario_title(scenario, run: MgaRun, letter: str) -> tuple[str, str]:
     if scenario == "free":
         return f"({letter}) No limit", "near-optimal space"
-    axis, key = scenario
+    axis, key = scenario[:2]
     if axis == "cost":
         percent = 100 * COST_LIMITS[key] * run.poly.epsilon
         bn = extra_cost_bn(percent, run.poly.c_star)
         return (f"({letter}) Cost $\\leq$ +{percent:g}%",
                 f"+{bn:,.{1 if bn < 2 else 0}f} bn EUR above $C^*$")
     which = "max" if key == "A" else "min"
-    return f"({letter}) {NAME[axis]} at {which}", limit_subtitle(run, axis, AXIS_LIMITS[key])
+    years = limited_years(scenario)
+    name = NAME[axis] if years == YEARS else f"{NAME[axis]} {', '.join(map(str, years))}"
+    return f"({letter}) {name} at {which}", limit_subtitle(run, axis, AXIS_LIMITS[key], years)
 
 
 RING_TEXTS = ["0", "25%", "50%", "75%", "100%"]
@@ -255,7 +266,7 @@ def radar_grid(name: str, layout: list, run: MgaRun, scale: Scale, extra_handles
     save_figure(fig, name, dpi=200)
 
 
-def main_run_radar(name: str, appendix: bool = False, run_id: str = "T1") -> None:
-    """Main run T1 (or another single run, e.g. T5 for fig_placeholder)."""
+def main_run_radar(name: str, appendix: bool = False, run_id: str = "T0") -> None:
+    """Main run T0 (or another single run)."""
     run = MgaRun(run_id)
     radar_grid(name, APPENDIX_LAYOUT if appendix else MAIN_LAYOUT, run, Scale(run))

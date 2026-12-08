@@ -1,0 +1,13 @@
+{
+  "job_id": "22736967_65",
+  "task_id": 65,
+  "elapsed": "10-13:43:03",
+  "elapsed_seconds": 913383,
+  "total_cpu": "997-09:59:47",
+  "total_cpu_seconds": 86176787,
+  "max_rss_kb": 532905808,
+  "alloc_cpus": 128,
+  "req_mem": "700G",
+  "state": "COMPLETED",
+  "attempts": []
+}
