@@ -15,8 +15,8 @@ Each spoke carries two ranges:
 
 Limited spokes carry a coloured arc at their own limit instead (the range is the limit
 itself), at least LIMIT_ARC thick. Main figures: (a) no limit, (b)/(c) heat electrification
-at its maximum / minimum, (d)-(f) cost limited to 10 / 5 / 1 % of the cost slack (main run
-T0, slack 0.2 %: +0.02 / +0.01 / +0.002 % above C*). Main run T0 only, Fig. A6 (CCS and
+at its maximum / minimum, (d)-(f) cost limited to 20 / 10 / 5 % of the cost slack (main run
+T0, slack 0.2 %: +0.04 / +0.02 / +0.01 % above C*). Main run T0 only, Fig. A6 (CCS and
 biomass limited in 2050 only): (a) no limit and legend, (b)-(e) CO2 storage and biomass at max / min.
 """
 
@@ -62,7 +62,7 @@ MIN_BAR = 0.03  # minimum radial bar length, in units of the scaled range
 KEY_LIFT = 15  # points: room for the spoke labels above panel (a)
 
 # Panel layouts, row by row ("legend" = the legend in that cell; without, legend below the grid).
-MAIN_LAYOUT = [["free", ("heat", "A"), ("heat", "B")], [("cost", k) for k in ("10", "5", "1")]]
+MAIN_LAYOUT = [["free", ("heat", "A"), ("heat", "B")], [("cost", k) for k in ("20", "10", "5")]]
 # Fig. A6: CCS and biomass limited in 2050 only.
 APPENDIX_LAYOUT = [["free", "legend"], [("ccs", "A", LATE_ONLY), ("ccs", "B", LATE_ONLY)],
                    [("biomass", "A", LATE_ONLY), ("biomass", "B", LATE_ONLY)]]
