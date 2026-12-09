@@ -1,10 +1,8 @@
-# Copy of config_mga_batch_bbo.yaml for faster batch iterations (task_id 20-23).
-# Task 19 used 6% of its 32 cores: most of each iteration was pyoNearOpt's
-# single-core bookkeeping (gap sampling + BBO), not the 16 parallel solves.
-# Changes vs. config_mga_batch_bbo.yaml: n_samples 2000 -> 1000,
-# max_function_evaluations 2000 -> 500, n_jobs_sampling 8 (parallel gap
-# sampling on the idle cores; needs the ZEN-garden-plugins version with
-# batch.n_jobs_sampling).
+# MGA config of all thesis MGA runs (T0-T8): batch mode with BBO direction search.
+# Run-specific settings (batch size, tolerance, epsilon, axes, n_samples, ...) are
+# overridden per row of runs/parameters_mga.csv by run_model.py. n_jobs_sampling 8
+# samples the convergence check in parallel on otherwise idle cores (needs the
+# ZEN-garden-plugins version with batch.n_jobs_sampling).
 analysis:
   dataset: snapshot
 solver:

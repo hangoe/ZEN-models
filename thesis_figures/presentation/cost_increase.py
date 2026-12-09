@@ -27,8 +27,8 @@ from ..style import (
 def cost_increase(legacy_run: Run, no_flex_run: Run, name: str) -> None:
     """Two stacked bars. Top: ZEN-Europe-Legacy total cost (grey) plus the
     increase to ZEN-Europe (dark). Bottom: that increase, zoomed to the full width (dashed
-    connectors), split into the additional industry sectors paper, food and glass & ceramics (petrol), the low-temperature
-    industrial heating technologies (magenta), power generation (blue), transport (green)
+    connectors), split into the additional industry sectors paper, food and glass & ceramics (petrol), the
+    low-temperature industrial heating technologies (magenta), power generation (blue), transport (green)
     and everything else (light blue, incl. the change of steel, cement and chemicals;
     no value written)."""
     (c_leg, tot_leg, _), (c_new, tot_new, _) = (technology_costs(r) for r in (legacy_run, no_flex_run))

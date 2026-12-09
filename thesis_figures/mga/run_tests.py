@@ -1,10 +1,8 @@
 """Convergence and computational effort of the MGA runs (thesis Fig. A7, A8, table data).
 
-The runs are listed in runs/mga_runs.csv (run_id, Euler job IDs, settings): V = calibration
-runs with the earlier model version, Z = calibration runs with the first version of
-ZEN-Europe, T = runs with ZEN-Europe as used in the thesis. The figures show T runs only,
-grouped by the one setting that differs (EFFECTS); a paired effect is drawn only when both
-runs exist. The tables keep all runs.
+The runs T0-T8 are listed in runs/mga_runs.csv (run_id, Euler job IDs, settings). The
+figures group them by the one setting that differs (EFFECTS); an effect is drawn only when
+both runs exist.
 
   convergence   (a) all T runs (CI lines only, log x axis), (b)-(i) one panel per effect:
                 95 % CI lower bound of the share of well-explored directions (solid, left
@@ -16,9 +14,7 @@ runs exist. The tables keep all runs.
                 round, elapsed job time, peak memory and CPU efficiency (from sacct,
                 slurm_usage.json; hatched time bar = sum of the solve rounds only, a lower
                 bound, where no sacct record exists).
-  tables        mga_run_tests_results.csv (results per run) and
-                single_model_runs_resources.csv (Euler resources of single cost-optimal
-                solves of the earlier model version, 1/3/10/20 time steps per year).
+  tables        mga_run_tests_results.csv (results per run).
 
 slurm_usage.json files are written by prep/import_slurm_usage.py from a sacct dump.
 """
@@ -31,7 +27,7 @@ import pandas as pd
 from matplotlib.patches import Patch
 from zen_garden_plugins.mga.polytope_io import load_polytope
 
-from ..paths import MGA_RESULTS_DIR, MGA_RUNS_CSV, REPO_ROOT, SINGLE_SOLVE_USAGE_DIR, TABLES_DIR
+from ..paths import MGA_RESULTS_DIR, MGA_RUNS_CSV, REPO_ROOT, TABLES_DIR
 from ..style import (
     ETH_BLUE,
     ETH_BRONZE,
@@ -54,7 +50,6 @@ def load_runs() -> dict[str, dict]:
     runs = {}
     for row in table.to_dict("records"):
         row = {k: (v if v != "" else None) for k, v in row.items()}
-        row["thesis"] = row["role"] == "thesis"
         # completed job last, failed or cancelled attempts before it
         row["jobs"] = tuple(row["other_jobs"].split(";") if row["other_jobs"] else ()) + \
             ((row["job_id"],) if row["job_id"] else ())
@@ -71,7 +66,7 @@ EFFECTS: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("tolerance", "Tolerance",
      [("T2", "tol 0.1"), ("T3", "tol 0.01")]),
     ("dimensions", "Number of axes",
-     [("T2", "7 axes"), ("T7", "9 axes (+ EV share)"), ("T11", "13 axes (+ EV, 3 years)")]),
+     [("T2", "7 axes"), ("T7", "9 axes (+ EV share)")]),
     ("cost_slack_tol001", "Cost slack (tol 0.01)",
      [("T3", "slack 1%"), ("T5", "slack 0.2%")]),
     ("cost_slack_tol01", "Cost slack (tol 0.1)",
@@ -92,13 +87,13 @@ PAIRED_EFFECTS = {tag for tag, _, members in EFFECTS if len(members) == 2}
 # colour each.
 RUN_COLOR: dict[str, str] = {
     "T0": "#000000", "T2": eth_tint(ETH_RED, 0.45), "T3": ETH_BLUE, "T5": ETH_PETROL, "T4": ETH_RED, "T6": ETH_BRONZE,
-    "T1": ETH_GREY, "T7": ETH_GREEN, "T11": eth_tint(ETH_GREEN, 0.45), "T8": ETH_PURPLE,
+    "T1": ETH_GREY, "T7": ETH_GREEN, "T8": ETH_PURPLE,
 }
 assert len(set(RUN_COLOR.values())) == len(RUN_COLOR), "run colours must be unique"
 
 # What sets a run apart from the T2/T3/T5 family (legends of Fig. A7 and the radars).
-RUN_NOTE = {"T0": "5 ts per year, main run", "T1": "5 ts per year", "T6": "T3's normalisation", "T7": "9 axes incl. EV share",
-            "T11": "13 axes incl. EV, 3 years", "T8": "batch 4"}
+RUN_NOTE = {"T0": "5 ts per year, main run", "T1": "5 ts per year", "T6": "T3's normalisation",
+            "T7": "9 axes incl. EV share", "T8": "batch 4"}
 
 
 def run_text(run_id: str) -> str:
@@ -233,7 +228,8 @@ def convergence(name: str) -> None:
         plt.Line2D([0], [0], color=GREY, lw=0.6, ls="--", label="convergence target"),
         plt.Line2D([0], [0], color=GREY, lw=0.6, ls=":", label="tolerance_explore of the run"),
     ]
-    legend_ax.legend(handles=run_handles + style_handles, loc="center", bbox_to_anchor=(0.5, 0.3), ncol=2, fontsize=6.8, frameon=False,
+    legend_ax.legend(handles=run_handles + style_handles, loc="center", bbox_to_anchor=(0.5, 0.3), ncol=2,
+                     fontsize=6.8, frameon=False,
                      handlelength=1.8, columnspacing=1.5, labelspacing=0.3)
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
     save_figure(fig, name, dpi=200)
@@ -278,7 +274,7 @@ def effort(name: str) -> None:
                 any_lower_bound |= lower_bound
                 ax.barh(i, value, color=RUN_COLOR[run_id], height=0.7,
                         hatch="////" if lower_bound else None,
-                        edgecolor="black" if RUNS[run_id]["thesis"] else "none", linewidth=0.6)
+                        edgecolor="black", linewidth=0.6)
                 ax.text(value, i, " " + fmt.format(value), va="center", fontsize=6)
             if log_x:
                 ax.set_xscale("log")
@@ -306,8 +302,7 @@ def effort(name: str) -> None:
 
 
 def write_tables() -> None:
-    """mga_run_tests_results.csv (settings stay in runs/mga_runs.csv) and
-    single_model_runs_resources.csv, in figures/tables/."""
+    """mga_run_tests_results.csv in figures/tables/ (settings stay in runs/mga_runs.csv)."""
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     rows = []
     for run_id, data in load_all().items():
@@ -328,19 +323,4 @@ def write_tables() -> None:
         rows.append(row)
     path = TABLES_DIR / "mga_run_tests_results.csv"
     pd.DataFrame(rows).convert_dtypes().to_csv(path, index=False)
-    print(f"  wrote {path.relative_to(REPO_ROOT)}")
-
-    rows = []
-    for usage_file in sorted(SINGLE_SOLVE_USAGE_DIR.glob("*/slurm_usage*.json")):
-        usage = json.loads(usage_file.read_text())
-        ts = int(usage_file.parent.name.rsplit("_", 1)[1].removesuffix("ts"))
-        u = usage_metrics(usage)
-        rows.append({"ts_per_year": ts, "job_id": usage["job_id"], "cpus": usage["alloc_cpus"],
-                     "req_mem": usage["req_mem"], "elapsed_minutes": round(usage["elapsed_seconds"] / 60, 1),
-                     "max_rss_gib": round(u["max_rss_gib"], 1),
-                     "mem_efficiency_pct": round(u["mem_efficiency_pct"], 1),
-                     "cpu_efficiency_pct": round(u["cpu_efficiency_pct"], 1)})
-    table = pd.DataFrame(rows).sort_values(["ts_per_year", "cpus"], ascending=[True, False])
-    path = TABLES_DIR / "single_model_runs_resources.csv"
-    table.to_csv(path, index=False)
     print(f"  wrote {path.relative_to(REPO_ROOT)}")

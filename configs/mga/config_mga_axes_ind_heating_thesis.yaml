@@ -1,10 +1,8 @@
-# Industrial-heating thesis axes (task_id 44). One region (all 28 nodes),
+# Industrial-heating thesis axes (MGA runs T0-T6 and T8). One region (all 28 nodes),
 # snapshot years 2034 and 2050 (model years are 2022 + 4k). 7 axes:
 # 2 x industrial heat electrification output share, 2 x CO2 storage
 # utilisation, 2 x imported biomass, + cost. Use with minmax normalisation and
 # the *_export0 dataset (FREEZE2022 version).
-# Heat and CCS axes are unchanged from config_mga_axes_total_output_1reg_co2storage.yaml
-# (task_id 33); BEV share and cumulative-emissions axes dropped.
 # Imported biomass (carrier_imports + carrier_imports_years): annual import of
 # the `biomass` carrier (all nodes, sum of duration x flow_import) in each
 # snapshot year. Needs the ZEN-garden-plugins version with

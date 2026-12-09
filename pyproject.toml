@@ -2,7 +2,6 @@
 [tool.ruff]
 line-length = 120
 target-version = "py313"
-extend-exclude = ["streamlit"]  # dashboard: to be migrated to the new results separately
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

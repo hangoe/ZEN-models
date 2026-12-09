@@ -11,7 +11,7 @@ at the rim of the first spoke (Heat 2034).
 
 The cut is +0.01 % above C*: 5 % of the slack of the 0.2 %-slack runs (T0, T4, T5, T6) and
 1 % of the slack of the 1 %-slack runs, the tightest cut every run can show. Runs whose
-folder is not on disk (e.g. T11 while it is running) are left out.
+folder is not on disk are left out.
 """
 
 import matplotlib.pyplot as plt
@@ -35,7 +35,7 @@ from .polytope import (
 from .run_tests import RUN_COLOR, RUN_NOTE
 
 CUT_PERCENT = 0.01  # % above C*
-RUN_ORDER = ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T11"]  # clockwise within a spoke
+RUN_ORDER = ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]  # clockwise within a spoke
 SPOKES = [(m, y) for m in METRICS for y in YEARS]
 STEP = 2 * np.pi / len(SPOKES)
 THETA = {spoke: i * STEP for i, spoke in enumerate(SPOKES)}

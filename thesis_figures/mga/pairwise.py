@@ -6,9 +6,6 @@ the total cost in % above C*. Each panel shows the 2D convex hull of the referen
 designs (filled light) and of the comparison run's (filled dark, with its designs as points);
 the number is the comparison run's hull area relative to the reference run's. Default: main
 run T0 (cost slack 0.2 %) against T1 (same settings, cost slack 1 %).
-
-Earlier version: scripts/plot_mga_run_comparison.py (fig72_*_pairwise_hulls), removed in
-commit 9390c9c0.
 """
 
 import matplotlib.pyplot as plt

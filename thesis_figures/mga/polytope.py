@@ -7,11 +7,11 @@ range of an axis under additional limits is the minimum and maximum of that axis
 inner or the outer approximation, each a small LP.
 
 Runs (runs/mga_runs.csv): T0 is the main run (5 representative time steps per year,
-tolerance 0.1, cost slack 0.2 %), T1 repeats it with a cost slack of 1 %, T2 and T3 are test runs with 1 time step per year and tolerance 0.1 / 0.01,
+tolerance 0.1, cost slack 0.2 %), T1 repeats it with a cost slack of 1 %, T2 and T3 are test runs
+with 1 time step per year and tolerance 0.1 / 0.01,
 T5 repeats T3 with a cost slack of 0.2 % instead of 1 %, T4 repeats T2 with a cost slack of
 0.2 %, and T6 repeats T5 with the axis normalisation (min-max bounds) taken from T3.
-T7 / T11 repeat T2 with the EV share as extra axes (9 axes) and a third year (13 axes),
-T8 repeats T2 with batch size 4.
+T7 repeats T2 with the EV share as extra axes (9 axes), T8 repeats T2 with batch size 4.
 """
 
 from dataclasses import dataclass, field
@@ -41,13 +41,11 @@ RUN_FOLDERS = {
           "_batch_bbofast_minmax_batch16_tol001_eps0002_NORM57_FREEZE2022_ci095_ns4000",
     "T7": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV"
           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
-    "T11": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS_EV_3Y"
-           "_batch_bbofast_minmax_batch16_tol01_eps001_FREEZE2022_ci095_ns4000",
     "T8": f"{MODEL}_2022_8a_4a_interval_1ts_MGA_IND_HEATING_THESIS"
            "_batch_bbofast_minmax_batch4_tol01_eps001_FREEZE2022_ci095_ns4000",
 }
 RUN_TOLERANCE = {"T0": "0.1", "T1": "0.1", "T2": "0.1", "T3": "0.01", "T5": "0.01", "T4": "0.1", "T6": "0.01",
-                 "T7": "0.1", "T11": "0.1", "T8": "0.1"}
+                 "T7": "0.1", "T8": "0.1"}
 
 
 def load_run_polytope(run_id: str):

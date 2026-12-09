@@ -17,18 +17,17 @@ industrial heat electrification with modelling to generate alternatives (MGA).
 |------|---------|
 | `run_model.py` | Runs one row of a run table: stages a private copy of the dataset, applies the row's overrides, runs ZEN-garden. |
 | `runs/parameters.csv` | Single (cost-optimal) runs of the thesis, one row each. |
-| `runs/parameters_mga.csv` | MGA runs (main run, test runs and the ZEN-Europe calibration runs). |
-| `runs/mga_runs.csv` | All MGA runs of the thesis appendix with run ID (T, Z, V), Euler job IDs, settings and result folder. |
+| `runs/parameters_mga.csv` | MGA runs of the thesis (T0-T8). |
+| `runs/mga_runs.csv` | MGA runs T0-T8 with Euler job IDs, settings and result folder. |
 | `configs/` | ZEN-garden configs: `config.yaml` (single runs), `mga/` (MGA mode and axes). |
 | `data/datasets/` | ZEN-Europe datasets of the thesis scenarios. |
 | `data/results/single/` | Results of the single runs (see *Data*). |
 | `data/results/mga/` | Results of the MGA runs: polytope, convergence diagnostics, Euler resource use. |
 | `thesis_figures/` | Figure code (Python package), one module per figure group. |
 | `make_figures.py` | Generates all thesis figures into `figures/report/` and `figures/presentation/`. |
-| `figures/` | Generated figures (named by thesis figure number), tables, hand-drawn diagrams (`drawio/`). |
+| `figures/` | Generated figures (named by thesis figure number) and tables. |
 | `prep/` | Dataset and data preparation: first-year freeze of the MGA dataset, import of Euler resource use. |
-| `euler/` | SLURM scripts and setup for the Euler cluster, run guide, MGA run history. |
-| `streamlit/` | Interactive dashboard (still reads the first ZEN-Europe version, `data/results/zen_europe_v1/`). |
+| `euler/` | SLURM scripts and setup for the Euler cluster, run guide, sacct records of the MGA jobs. |
 
 ## Installation
 
@@ -61,7 +60,7 @@ deterministic, so a regenerated figure is byte-identical if nothing changed.
 
 | Thesis | File | Content | Runs |
 |---|---|---|---|
-| Fig. 1 | `figures/drawio/` | Sector diagram (drawn by hand) | – |
+| Fig. 1 | – | Sector diagram (drawn by hand, in the report only) | – |
 | Fig. 2 | `fig02_industry_energy_input_by_carrier` | Energy input by carrier, new vs. existing industry sectors | No-Flex |
 | Fig. 3 | `fig03_cost_breakdown_sector_industry_heating` | Total system cost by sector, industry branch, heating technology | Legacy, No-Flex |
 | Fig. 4 | `fig04_capacity_and_storage_legacy_vs_no_flex` | Power capacity and storage discharge | Legacy, No-Flex |
@@ -81,8 +80,9 @@ deterministic, so a regenerated figure is byte-identical if nothing changed.
 
 ### Presentation figures
 
-`figures/presentation/` holds every thesis figure in Arial and the figures made only for the final
-presentation (prefix `presi_`, code in `thesis_figures/presentation/`). Simplified versions of
+`figures/presentation/` holds every thesis figure in Arial, the figures made only for the final
+presentation (prefix `presi_`, code in `thesis_figures/presentation/`) and two overview diagrams
+drawn by hand (`zen-europe-overview`, `zen-models-overview-industries`). Simplified versions of
 thesis figures use the data code of the thesis figure.
 
 | File | Content | Runs |
@@ -91,10 +91,11 @@ thesis figures use the data code of the thesis figure.
 | `presi_zen_europe_node_map` | Map of the ZEN-Europe nodes | – |
 | `presi_cost_increase_legacy_to_zen_europe` | Total system cost increase and its split (simplified Fig. 3) | Legacy, No-Flex |
 | `presi_heat_supply_aggregated` | Industrial heat supply in four technology groups (simplified Fig. 5 / A2) | No-Flex, ZEN-Europe |
-| `presi_flexibility_matrix_one_row` | Fig. 6 with the four panels in one row | as Fig. 6 |
+| `presi_flexibility_matrix_one_row` | Fig. 6 with the four panels in one row, relative changes only | as Fig. 6 |
 | `presi_vre_generation_seasonal_and_week_2050` | Wind and solar generation 2050, weekly averages and a typical week | No-Flex |
 | `presi_vre_generation_and_industry_electricity_2050_flex` | Generation, industrial electricity demand, TES and DSM use 2050, weekly averages | No-Flex, ZEN-Europe |
 | `presi_vre_generation_and_industry_electricity_2050_flex_week` | As above, hourly for a typical summer week | No-Flex, ZEN-Europe |
+| `presi_mga_limit_radar_one_row` | Fig. 7 panels (a)-(c), (e), (f) in one row (relettered a-e) | MGA T0 |
 
 `python make_figures.py --tables` also writes the data of the MGA run table in the appendix
 (`figures/tables/`).
@@ -123,25 +124,22 @@ for the single temperature level); result folders keep the dataset names.
 
 ### MGA runs
 
-`runs/mga_runs.csv` lists every MGA run of the thesis appendix. T0 (task_id 65) is the main run
+`runs/mga_runs.csv` lists the MGA runs of the thesis. T0 (task_id 65) is the main run
 (5 time steps per year, tolerance 0.1, cost slack 0.2 %); T1 (54) repeats it with a cost slack of
 1 %. Test runs with 1 time step per year: T2 (56) and T3 (57) with tolerance 0.1 / 0.01 at a cost
 slack of 1 %; T4 (71) and T5 (67) the same at a cost slack of 0.2 %; T6 (72) is T5 normalised on
-T3's bounds; T7 (73) and T11 (74, running) add the EV share as axes (9 axes) and a third year
-(13 axes); T8 (75) uses batch size 4. T10 (64, T0 with tolerance 0.01) failed (node failure) and
-is not used. All use the
+T3's bounds; T7 (73) adds the EV share as axes (9 axes); T8 (75) uses batch size 4. All use the
 dataset `zen_europe_no_flex_no_diffusion_export0` (no diffusion limit, no exports, capacity
 additions of the axis technologies frozen in 2022 with `prep/freeze_first_year_additions.py`)
-and the axes `configs/mga/config_mga_axes_ind_heating_thesis.yaml`. Z1-Z7 are calibration runs
-with the first ZEN-Europe version (rows 21-47, dataset not included); the rows of the V runs
-(earlier model version) no longer exist, `runs/mga_runs.csv` documents their settings.
+and the axes `configs/mga/config_mga_axes_ind_heating_thesis.yaml` (T7:
+`config_mga_axes_ind_heating_thesis_ev.yaml`).
 
 ### Running
 
 ```bash
 python run_model.py --task_id 1 --run_on local                       # single run on a laptop (needs > 40 GB RAM at 10 ts)
 sbatch --array=0-2 euler/submit_euler.sh                             # single runs on Euler
-sbatch --array=54 euler/submit_euler_mga.sh                          # MGA run on Euler
+sbatch --array=65 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh   # MGA main run T0 on Euler
 ```
 
 Submit from the repository root. Euler setup and resources: `euler/README_euler.md`.
@@ -155,12 +153,3 @@ Submit from the repository root. Euler setup and resources: `euler/README_euler.
 - **MGA results** (`data/results/mga/`): the polytope (`polytope.npz`), the convergence
   diagnostics and the Euler resource use of each run are tracked, which is all the MGA figures
   need.
-
-## Dashboard
-
-```bash
-streamlit run streamlit/app.py
-```
-
-The dashboard still reads the runs of the first ZEN-Europe version (`data/results/zen_europe_v1/`);
-moving it to the thesis results is a planned next step.

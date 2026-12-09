@@ -2,7 +2,7 @@
 
 THESIS_FIGURES are the figures of the thesis, named by thesis figure number + content:
 main-text figures are numbered continuously (fig02 = Figure 2), appendix figures A1, A2,
-... (figA01 = Figure A1). Figure 1 (sector diagram) is drawn by hand (figures/drawio/).
+... (figA01 = Figure A1). Figure 1 (sector diagram) is drawn by hand and is part of the report only.
 If the thesis is reordered, only the names here change.
 
 PRESENTATION_FIGURES (prefix presi_) exist only for the final presentation and are built in

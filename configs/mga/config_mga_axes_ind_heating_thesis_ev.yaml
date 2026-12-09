@@ -1,7 +1,6 @@
-# Industrial-heating thesis axes + passenger road electrification (task_id 73, run T7).
-# As config_mga_axes_ind_heating_thesis.yaml (task 56 = T2), plus the BEV output share
-# of passenger road transport (ratio group as in config_mga_axes_total_output_1reg_co2storage.yaml),
-# snapshot years 2034 and 2050. 9 axes: 2 x heat electrification, 2 x passenger road
+# Industrial-heating thesis axes + passenger road electrification (MGA run T7).
+# As config_mga_axes_ind_heating_thesis.yaml (T2), plus the BEV output share of passenger
+# road transport, snapshot years 2034 and 2050. 9 axes: 2 x heat electrification, 2 x passenger road
 # electrification, 2 x CO2 storage utilisation, 2 x imported biomass, + cost.
 # Test run for the effect of the number of axes on convergence (thesis Fig. A7/A8).
 node_output_ratio:

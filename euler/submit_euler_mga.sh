@@ -5,26 +5,23 @@
 #
 # One array task = one row, selected by its task_id column. Requires the MGA
 # install step of setup_euler_env.sh (ZEN-garden-plugins and pyoNearOpt with
-# the "bbo" extra). History of the runs: euler/MGA_RUN_HISTORY.md.
+# the "bbo" extra).
 #
 # cpus-per-task = batch_size x Gurobi threads per worker (solver_threads).
 # Profiles of the thesis runs (CLI flags win over the #SBATCH defaults below);
 # submit from the repository root:
-#   sbatch --array=54 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh    # T1: 5 ts, 16 x 8 threads, ~700 GB
-#   sbatch --array=65 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh    # T5 (T6 = 64 same profile)
-#   sbatch --array=56,57,67 --time=5-00:00:00 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T2-T4: 1 ts, 16 x 2 threads
-#   sbatch --array=71-72 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T7/T8: as T4, 14-day default (72 needs plugin normalisation_reference)
-#   sbatch --array=73-74 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T9/T10: 56 with 9 / 13 axes (EV, 3 years)
-#   sbatch --array=75 --cpus-per-task=8 --mem-per-cpu=8G euler/submit_euler_mga.sh      # T11: 56 with batch 4 (4 x 2 threads)
-#   sbatch --array=21,32,33,45-47 --time=5-00:00:00 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # Z runs (dataset not included)
+#   sbatch --array=65,54 --cpus-per-task=128 --mem-per-cpu=5600M euler/submit_euler_mga.sh   # T0, T1: 5 ts, 16 x 8 threads, ~700 GB
+#   sbatch --array=56,57,71,67,72,73 --cpus-per-task=32 --mem-per-cpu=6G euler/submit_euler_mga.sh  # T2-T7: 1 ts, 16 x 2 threads
+#   sbatch --array=75 --cpus-per-task=8 --mem-per-cpu=8G euler/submit_euler_mga.sh   # T8: batch 4 (4 x 2 threads)
+# T6 (72) needs the plugin version with normalisation_reference.
 # Refine a profile from `sacct -j <jobid> --format=JobID,Elapsed,MaxRSS,State`.
 ###############################################################################
 
 #SBATCH --job-name=zen_run_mga
-#SBATCH --time=14-00:00:00           # TUNABLE: standard profile (see above); this is the default now, no need to override
+#SBATCH --time=14-00:00:00           # TUNABLE: max 15 days
 #SBATCH --ntasks=1                   # one process per array task -> keep at 1
-#SBATCH --cpus-per-task=40           # TUNABLE: standard profile (4 workers x 10 threads)
-#SBATCH --mem-per-cpu=4G             # TUNABLE: standard profile (160GB total); don't drop below 4G/cpu, see above
+#SBATCH --cpus-per-task=32           # TUNABLE: batch_size x solver_threads (profiles above)
+#SBATCH --mem-per-cpu=6G             # TUNABLE: RAM per core (profiles above)
 #SBATCH --output=zen_run_mga_%A_%a.out   # %A = array id, %a = task id
 #SBATCH --error=zen_run_mga_%A_%a.err
 #SBATCH --mail-type=END,FAIL         # email when a task ends/fails (ETH address)
@@ -50,7 +47,6 @@ source "$VENV/bin/activate"
 # BLAS/numexpr/polars thread pools of every worker size themselves off the
 # whole allocation and oversubscribe the node (pthread_create / fork failures,
 # hung pools). Pinned to 1; Gurobi's threads are set via solver_options.
-# Details: euler/MGA_RUN_HISTORY.md.
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1

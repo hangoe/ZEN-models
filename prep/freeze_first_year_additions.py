@@ -31,8 +31,9 @@ import yaml
 REPO_ROOT = Path(__file__).parent.parent
 DATASET = (Path(sys.argv[1]).resolve() if len(sys.argv) > 1
            else REPO_ROOT / "data" / "datasets" / "zen_europe_no_flex_no_diffusion_export0")
-# Axes whose technologies are frozen (a superset of the thesis axes: also BEV).
-AXES_CONFIG = REPO_ROOT / "configs" / "mga" / "config_mga_axes_total_output_1reg_co2storage.yaml"
+# Axes whose technologies are frozen: the thesis axes plus BEV (T7 axes; the same technologies
+# as the axes config the dataset was frozen with).
+AXES_CONFIG = REPO_ROOT / "configs" / "mga" / "config_mga_axes_ind_heating_thesis_ev.yaml"
 LAST_YEAR = 2050
 NOTE_HEADER = "capacity_limit (first-year freeze)"
 
@@ -77,7 +78,7 @@ def add_note(folder: Path, reference_year: int) -> None:
     if NOTE_HEADER in text:
         return
     note = (f"\n{NOTE_HEADER}\n{'-' * len(NOTE_HEADER)}\n\n"
-            f"Set to 0 in {reference_year} by ZEN-models scripts/freeze_first_year_additions.py: no capacity "
+            f"Set to 0 in {reference_year} by ZEN-models prep/freeze_first_year_additions.py: no capacity "
             "additions in the first model year, so the share starts from existing capacity. Other years keep "
             "the previous limit.\n")
     sources.write_text(text.rstrip("\n") + "\n" + note)

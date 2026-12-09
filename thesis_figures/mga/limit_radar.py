@@ -27,19 +27,17 @@ from matplotlib.patches import Patch
 from ..style import ETH_BLUE, ETH_GREEN, ETH_GREY, ETH_PURPLE, REPORT_WIDTH, eth_tint, save_figure
 from .polytope import (
     AXIS_LIMITS,
-    AXIS_PREFIX,
     COST_LIMITS,
     LATE_ONLY,
     LIMITED_UNIT,
     METRICS,
+    PHYSICAL_UNIT,
     YEARS,
     MgaRun,
-    PHYSICAL_UNIT,
     extra_cost_bn,
     physical_band,
     physical_max,
     radar_max,
-    to_display,
 )
 
 INK, MUTED = "#333333", "#6F6F6F"
