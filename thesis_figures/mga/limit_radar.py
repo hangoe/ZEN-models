@@ -66,6 +66,8 @@ MAIN_LAYOUT = [["free", ("heat", "A"), ("heat", "B")], [("cost", k) for k in ("2
 # Fig. A6: CCS and biomass limited in 2050 only.
 APPENDIX_LAYOUT = [["free", "legend"], [("ccs", "A", LATE_ONLY), ("ccs", "B", LATE_ONLY)],
                    [("biomass", "A", LATE_ONLY), ("biomass", "B", LATE_ONLY)]]
+# Presentation: Fig. 7 panels (a), (b), (c), (e), (f) side by side (no 20 % cost limit).
+PRESI_LAYOUT = [["free", ("heat", "A"), ("heat", "B"), ("cost", "10"), ("cost", "5")]]
 
 
 def spoke_color(spoke) -> str:
@@ -228,20 +230,25 @@ def legend_handles(extra_handles: list) -> list:
     ]
 
 
-def radar_grid(name: str, layout: list, run: MgaRun, scale: Scale, extra_handles: list = ()) -> None:
-    """Radars in the rows of `layout`, lettered row by row."""
+def radar_grid(name: str, layout: list, run: MgaRun, scale: Scale, extra_handles: list = (),
+               width: float = REPORT_WIDTH, cell: float = 1.95, side: float | None = None,
+               wspace: float | None = None) -> None:
+    """Radars in the rows of `layout`, lettered row by row; `cell` = row height (in),
+    `side` / `wspace` override the default horizontal margin / spacing."""
     n_rows, n_cols = len(layout), max(len(row) for row in layout)
     legend_in_cell = any("legend" in row for row in layout)
     handles = legend_handles(list(extra_handles))
-    side = 0.08 if n_cols == 3 else 0.18  # horizontal margin; 2 columns: radars slightly larger
-    cell = 1.95
+    if side is None:  # horizontal margin; 2 columns: radars slightly larger
+        side = 0.08 if n_cols >= 3 else 0.18
+    if wspace is None:
+        wspace = 0.6 if n_cols >= 3 else 0.45
     legend_h = 0 if legend_in_cell else 0.1 + 0.33 * -(-len(handles) // n_cols)
     height = n_rows * cell + legend_h + 0.25
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(REPORT_WIDTH, height), subplot_kw={"projection": "polar"},
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(width, height), subplot_kw={"projection": "polar"},
                              squeeze=False)
     fig.subplots_adjust(left=side, right=1 - side, top=1 - 0.75 / height,
                         bottom=(legend_h + (0.3 if legend_in_cell else 0.2)) / height,
-                        wspace=0.6 if n_cols == 3 else 0.45, hspace=0.45)
+                        wspace=wspace, hspace=0.45)
     legend_kw = dict(handles=handles, fontsize=SIZE["legend"] - 0.5, frameon=False,
                      handlelength=1.3, handletextpad=0.5, labelspacing=0.7)
     letters = iter("abcdefghijk")
@@ -270,3 +277,10 @@ def main_run_radar(name: str, appendix: bool = False, run_id: str = "T0") -> Non
     """Main run T0 (or another single run)."""
     run = MgaRun(run_id)
     radar_grid(name, APPENDIX_LAYOUT if appendix else MAIN_LAYOUT, run, Scale(run))
+
+
+def presi_main_run_radar(name: str, run_id: str = "T0") -> None:
+    """Presentation: Fig. 7 without the 20 % cost limit, in one row (panels relettered a-e),
+    sized like presi_flexibility_matrix_one_row (10 in wide)."""
+    run = MgaRun(run_id)
+    radar_grid(name, PRESI_LAYOUT, run, Scale(run), width=10, cell=2.6, side=0.04, wspace=0.3)

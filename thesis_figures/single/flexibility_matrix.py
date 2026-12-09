@@ -57,8 +57,10 @@ def _text_color(face) -> str:
 
 def matrix_panel(ax: plt.Axes, values: dict[tuple[int, int], float], increase_cmap,
                  col_names: tuple[str, ...], row_names: tuple[str, ...], row_labels: bool,
-                 value_fmt: str = "{:,.0f}", delta_fmt: str = "{:,.1f}", delta_unit: str | None = None) -> None:
-    """One 2x2 matrix; `values` keyed by (row, col), row 0 on top, (0, 0) the baseline."""
+                 value_fmt: str = "{:,.0f}", delta_fmt: str = "{:,.1f}", delta_unit: str | None = None,
+                 pct_only: bool = False) -> None:
+    """One 2x2 matrix; `values` keyed by (row, col), row 0 on top, (0, 0) the baseline.
+    With `pct_only`, non-baseline cells show only the relative difference."""
     base = values[BASE_RC]
     max_abs = max(abs(v - base) for v in values.values()) or 1.0
     line = 0.15  # line spacing of the cell text
@@ -70,13 +72,15 @@ def matrix_panel(ax: plt.Axes, values: dict[tuple[int, int], float], increase_cm
                                linewidth=MATRIX_STYLE["border"], zorder=1))
         delta = c - base
         sign = "+" if delta >= 0 else "−"
-        lines = [(value_fmt.format(c), dict(fontsize=7.5))]  # units are in the panel title
-        if rc == BASE_RC:
-            lines.append(("baseline", dict(fontsize=7.5, style="italic")))
+        pct = (f"{sign}{abs(delta) / base * 100:.2f} %", dict(fontsize=9, fontweight="bold"))
+        if rc == BASE_RC:  # units are in the panel title
+            lines = [(value_fmt.format(c), dict(fontsize=7.5)), ("baseline", dict(fontsize=7.5, style="italic"))]
+        elif pct_only:
+            lines = [pct]
         else:
             d_unit = f" {delta_unit}" if delta_unit else ""
-            lines += [(f"({sign}{delta_fmt.format(abs(delta))}{d_unit})", dict(fontsize=7.5)),
-                      (f"{sign}{abs(delta) / base * 100:.2f} %", dict(fontsize=9, fontweight="bold"))]
+            lines = [(value_fmt.format(c), dict(fontsize=7.5)),
+                     (f"({sign}{delta_fmt.format(abs(delta))}{d_unit})", dict(fontsize=7.5)), pct]
         y_first = y0 + SLOT / 2 + (len(lines) - 1) * line / 2
         for i, (txt, kw) in enumerate(lines):
             ax.text(x0 + SLOT / 2, y_first - i * line, txt, ha="center", va="center",
@@ -107,7 +111,8 @@ def matrix_legend(increase_cmap, baseline_label: str) -> list[Patch]:
 def matrix_figure(cells: dict[tuple[int, int], Run], name: str, row_names: tuple[str, str],
                   increase_cmap, baseline_label: str, one_row: bool = False) -> None:
     """The four panels of the 2x2 `cells` (row, col) -> run, as a 2x2 grid (column labels
-    only above the top row) or, with `one_row`, side by side; legend below."""
+    only above the top row) or, with `one_row`, side by side (non-baseline cells then show
+    only the relative difference); legend below."""
     metrics = {rc: flexibility_metrics_with_curtailment(r) for rc, r in cells.items()}
     if one_row:
         fig, axes = plt.subplots(1, 4, figsize=(4 * 2.45, 2.45))
@@ -120,7 +125,7 @@ def matrix_figure(cells: dict[tuple[int, int], Run], name: str, row_names: tuple
     for i, (ax, (key, (_, fmt))) in enumerate(zip(axes.flat, PANELS.items())):
         matrix_panel(ax, {rc: m[key] for rc, m in metrics.items()}, increase_cmap,
                      col_names=() if lower(i) else (FULL, NO_FLEX), row_names=row_names,
-                     row_labels=(i == 0) if one_row else (i % 2 == 0), **fmt)
+                     row_labels=(i == 0) if one_row else (i % 2 == 0), pct_only=one_row, **fmt)
     if one_row:
         fig.subplots_adjust(left=0, right=1, bottom=0, top=1, wspace=0)
     else:

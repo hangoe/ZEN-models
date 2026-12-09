@@ -7,7 +7,7 @@ If the thesis is reordered, only the names here change.
 
 PRESENTATION_FIGURES (prefix presi_) exist only for the final presentation and are built in
 presentation mode only. Their code is in thesis_figures/presentation/, except the one-row
-flexibility matrix, which is a layout option of thesis Fig. 6.
+flexibility matrix and the one-row MGA radar, which are layout options of thesis Figs. 6 and 7.
 """
 
 from collections.abc import Callable
@@ -103,6 +103,7 @@ PRESENTATION_FIGURES: dict[str, Callable[[str], None]] = {
         electricity.vre_and_industry_electricity_flex, [NO_FLEX, FULL]),
     "presi_vre_generation_and_industry_electricity_2050_flex_week": _single(
         electricity.vre_and_industry_electricity_flex, [NO_FLEX, FULL], week=True),
+    "presi_mga_limit_radar_one_row": limit_radar.presi_main_run_radar,
 }
 
 
